@@ -1,0 +1,72 @@
+#include "wraio/discovery/exploration_policy.hpp"
+#include "wraio/discovery/explorer.hpp"
+#include "wraio/execution/process_runner.hpp"
+#include "wraio/model/cli.hpp"
+#include "wraio/model/command.hpp"
+#include "wraio/parser/generic_parser.hpp"
+
+#include <gtest/gtest.h>
+
+#include <chrono>
+#include <string>
+#include <vector>
+
+#ifndef WRAIO_HELPER_DIR
+#define WRAIO_HELPER_DIR ""
+#endif
+
+namespace {
+
+using namespace wraio;
+
+const Command* find_command(
+    const std::vector<Command>& commands,
+    const std::string& name
+) {
+    for (const auto& command : commands) {
+        if (command.name == name)
+            return &command;
+    }
+
+    return nullptr;
+}
+
+TEST(ExplorerIntegrationTest, ExploresRealExecutableRecursively) {
+    ProcessConfig config;
+    config.timeout = std::chrono::milliseconds(3000);
+
+    PosixProcessRunner runner(config);
+
+    ExplorationPolicy policy;
+    policy.max_depth = 3;
+    policy.inspect_version = true;
+
+    parser::GenericParser help_parser;
+    Explorer explorer(runner, help_parser, policy);
+
+    const std::string executable =
+        std::string(WRAIO_HELPER_DIR) + "/help_tree";
+
+    const CLI cli = explorer.explore(executable);
+
+    ASSERT_TRUE(cli.version.has_value());
+    EXPECT_EQ(*cli.version, "helptree 9.9.9");
+
+    ASSERT_TRUE(cli.root.explored);
+    ASSERT_EQ(cli.root.subcommands.size(), 2U);
+
+    const auto* alpha = find_command(cli.root.subcommands, "alpha");
+    ASSERT_NE(alpha, nullptr);
+    EXPECT_TRUE(alpha->explored);
+    ASSERT_EQ(alpha->subcommands.size(), 1U);
+
+    const auto* nested = find_command(alpha->subcommands, "nested");
+    ASSERT_NE(nested, nullptr);
+    EXPECT_TRUE(nested->explored);
+
+    const auto* beta = find_command(cli.root.subcommands, "beta");
+    ASSERT_NE(beta, nullptr);
+    EXPECT_TRUE(beta->explored);
+}
+
+} // namespace

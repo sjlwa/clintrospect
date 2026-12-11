@@ -1,6 +1,9 @@
 wraio_core = static_library(
   'wraio_core',
   files(
+    'discovery/discovery.cpp',
+    'discovery/exploration_context.cpp',
+    'discovery/explorer.cpp',
     'execution/posix_process_runner.cpp',
     'parser/argument_parser.cpp',
     'parser/command_entry_parser.cpp',

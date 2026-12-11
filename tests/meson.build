@@ -10,23 +10,26 @@ big_output = executable('big_output', files('helpers/big_output.cpp'))
 signal_self = executable('signal_self', files('helpers/signal_self.cpp'))
 spawn_child = executable('spawn_child', files('helpers/spawn_child.cpp'))
 exit_with = executable('exit_with', files('helpers/exit_with.cpp'))
+help_tree = executable('help_tree', files('helpers/help_tree.cpp'))
 
 helper_dir = meson.current_build_dir()
 fixture_dir = join_paths(meson.current_source_dir(), 'fixtures')
+test_cpp_args = [
+  '-DWRAIO_HELPER_DIR="' + helper_dir + '"',
+  '-DWRAIO_FIXTURE_DIR="' + fixture_dir + '"',
+]
 
 unit_tests = executable(
   'wraio_unit_tests',
   files(
     'unit/core_model_test.cpp',
+    'unit/explorer_test.cpp',
     'unit/generic_parser_test.cpp',
     'unit/process_runner_test.cpp',
   ),
   include_directories : wraio_include,
   dependencies : [wraio_dep, gtest_dep],
-  cpp_args : [
-    '-DWRAIO_HELPER_DIR="' + helper_dir + '"',
-    '-DWRAIO_FIXTURE_DIR="' + fixture_dir + '"',
-  ],
+  cpp_args : test_cpp_args,
 )
 
 test(
@@ -34,4 +37,19 @@ test(
   unit_tests,
   depends : [emit_both, big_output, signal_self, spawn_child, exit_with],
   timeout : 60,
+)
+
+integration_tests = executable(
+  'wraio_integration_tests',
+  files('integration/explorer_integration_test.cpp'),
+  include_directories : wraio_include,
+  dependencies : [wraio_dep, gtest_dep],
+  cpp_args : test_cpp_args,
+)
+
+test(
+  'integration',
+  integration_tests,
+  depends : [help_tree],
+  timeout : 120,
 )
