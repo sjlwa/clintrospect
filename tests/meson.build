@@ -25,6 +25,7 @@ unit_tests = executable(
     'unit/core_model_test.cpp',
     'unit/explorer_test.cpp',
     'unit/generic_parser_test.cpp',
+    'unit/json_storage_test.cpp',
     'unit/process_runner_test.cpp',
   ),
   include_directories : wraio_include,

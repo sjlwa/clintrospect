@@ -11,6 +11,8 @@ wraio_core = static_library(
     'parser/option_parser.cpp',
     'parser/section_detector.cpp',
     'parser/usage_parser.cpp',
+    'storage/json_storage.cpp',
+    'storage/schema_validator.cpp',
   ),
   include_directories : wraio_include,
   dependencies : nlohmann_json,
