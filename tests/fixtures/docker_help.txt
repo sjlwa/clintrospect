@@ -1,0 +1,22 @@
+Usage:  docker [OPTIONS] COMMAND
+
+A self-sufficient runtime for containers
+
+Options:
+      --config string      Location of client config files (default "/root/.docker")
+  -c, --context string     Name of the context to use
+  -D, --debug              Enable debug mode
+  -H, --host list          Daemon socket(s) to connect to
+  -l, --log-level string   Set the logging level ("debug"|"info"|"warn"|"error")
+                           (default "info")
+      --tls                Use TLS; implied by --tlsverify
+
+Management Commands:
+  builder     Manage builds
+  container   Manage containers
+  image       Manage images
+
+Commands:
+  attach      Attach local standard input, output, and error streams to a running container
+  build       Build an image from a Dockerfile
+  run         Create and run a new container from an image

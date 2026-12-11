@@ -2,6 +2,12 @@ wraio_core = static_library(
   'wraio_core',
   files(
     'execution/posix_process_runner.cpp',
+    'parser/argument_parser.cpp',
+    'parser/command_entry_parser.cpp',
+    'parser/generic_parser.cpp',
+    'parser/option_parser.cpp',
+    'parser/section_detector.cpp',
+    'parser/usage_parser.cpp',
   ),
   include_directories : wraio_include,
   dependencies : nlohmann_json,

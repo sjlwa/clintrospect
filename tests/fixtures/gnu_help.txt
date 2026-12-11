@@ -1,0 +1,14 @@
+Usage: tar [OPTION...] [FILE]...
+
+GNU 'tar' saves many files together into a single tape or disk archive.
+
+Examples:
+  tar -cf archive.tar foo bar  # Create archive.tar from files foo and bar.
+
+Options:
+  -c, --create               create a new archive
+  -f, --file=ARCHIVE         use archive file or device ARCHIVE
+      --format=FORMAT        create archive with given format
+  -v, --verbose              verbosely list files processed
+      --exclude=PATTERN      exclude files matching PATTERN
+  -h, --help                 give this help list

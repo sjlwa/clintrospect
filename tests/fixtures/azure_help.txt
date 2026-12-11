@@ -1,0 +1,17 @@
+This command group is implicit and available for every service.
+
+Usage:
+  az [options] [command]
+
+Options:
+  -h, --help     Show this help message and exit
+  --version      Show version and exit
+  --verbose      Increase logging verbosity
+
+Commands:
+  account        Manage Azure subscription information.
+  group          Manage resource groups and template deployments.
+  vm             Manage Linux or Windows virtual machines.
+
+Examples:
+  az vm create --resource-group MyResourceGroup --name MyVm

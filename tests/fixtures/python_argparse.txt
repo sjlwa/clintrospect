@@ -1,0 +1,13 @@
+usage: mytool [-h] [--verbose] [--output FILE] input [extra ...]
+
+Process input files.
+
+positional arguments:
+  input                 input file to process
+  extra                 additional files
+
+options:
+  -h, --help            show this help message and exit
+  --verbose             enable verbose output
+  --output FILE         write output to FILE
+  --mode {fast,slow}    processing mode (default: fast)
