@@ -3,6 +3,7 @@ wraio_core = static_library(
   files(
     'cli/app.cpp',
     'cli/argument_parser.cpp',
+    'cli/command_line.cpp',
     'discovery/discovery.cpp',
     'discovery/exploration_context.cpp',
     'discovery/explorer.cpp',

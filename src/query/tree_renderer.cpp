@@ -4,8 +4,25 @@
 
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace wraio {
+namespace {
+
+std::string join_command_path(const std::vector<std::string>& parts) {
+    std::string result;
+
+    for (const auto& part : parts) {
+        if (!result.empty())
+            result.push_back(' ');
+
+        result += part;
+    }
+
+    return result;
+}
+
+} // namespace
 
 TreeRenderer::TreeRenderer(TreeOptions options) : options_(std::move(options)) {
 }
@@ -61,13 +78,14 @@ std::string TreeRenderer::render(const Command& root) const {
 }
 
 std::string TreeRenderer::render(const CLI& cli) const {
-    if (cli.root.name.empty() && !cli.executable.empty()) {
-        Command copy = cli.root;
-        copy.name = cli.executable;
-        return render(copy);
-    }
+    Command copy = cli.root;
 
-    return render(cli.root);
+    if (!copy.command_path.empty())
+        copy.name = join_command_path(copy.command_path);
+    else if (copy.name.empty() && !cli.executable.empty())
+        copy.name = cli.executable;
+
+    return render(copy);
 }
 
 } // namespace wraio

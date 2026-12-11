@@ -7,6 +7,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace wraio {
 
@@ -23,6 +24,12 @@ public:
     );
 
     CLI discover(const std::string& executable) const;
+
+    // Explores a focused command path within the executable.
+    CLI discover_path(
+        const std::string& executable,
+        const std::vector<std::string>& command_path
+    ) const;
 
 private:
     ProcessRunner& runner_;

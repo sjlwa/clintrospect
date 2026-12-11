@@ -1,6 +1,7 @@
 #include "wraio/cli/app.hpp"
 
 #include "wraio/cli/argument_parser.hpp"
+#include "wraio/cli/command_line.hpp"
 #include "wraio/core/errors.hpp"
 #include "wraio/core/types.hpp"
 #include "wraio/discovery/discovery.hpp"
@@ -36,7 +37,7 @@ void print_usage(std::ostream& out) {
         << "  wraio <command> [options]\n"
         << "\n"
         << "Commands:\n"
-        << "  inspect <executable>          Explore a CLI and print its sections\n"
+        << "  inspect \"<command>\" [options] Inspect a CLI or focused command\n"
         << "  tree <file.json>              Render a stored command tree\n"
         << "  show <file.json> [path...]    Show details for a command\n"
         << "  search <file.json> <text>     Search commands and options\n"
@@ -58,6 +59,17 @@ std::string join(const std::vector<std::string>& parts, char separator = ' ') {
     }
 
     return result;
+}
+
+std::string inspect_display(const InspectTarget& target) {
+    std::vector<std::string> parts{target.executable};
+    parts.insert(
+        parts.end(),
+        target.command_path.begin(),
+        target.command_path.end()
+    );
+
+    return join(parts);
 }
 
 std::size_t count_commands(const Command& command) {
@@ -158,7 +170,14 @@ int run_inspect(const std::vector<std::string>& args) {
 
     if (parsed.value.has_flag("--help") || parsed.value.has_flag("-h")) {
         std::cout
-            << "Usage: wraio inspect <executable> [options]\n"
+            << "Usage: wraio inspect \"<executable> [subcommand...] [--help]\" "
+               "[options]\n"
+            << "\n"
+            << "Examples:\n"
+            << "  wraio inspect az\n"
+            << "  wraio inspect \"az group --help\"\n"
+            << "  wraio inspect \"docker container --help\"\n"
+            << "  wraio inspect \"az group\" --max-depth 1\n"
             << "\n"
             << "Options:\n"
             << "  --mode static|dynamic|both   Exploration mode (default: static)\n"
@@ -175,12 +194,17 @@ int run_inspect(const std::vector<std::string>& args) {
         return 0;
     }
 
-    if (parsed.value.positionals.empty()) {
-        std::cerr << "error: inspect requires an executable\n";
+    const auto target_result =
+        parse_inspect_target(parsed.value.positionals);
+
+    if (!target_result.ok()) {
+        std::cerr << "error: " << target_result.error.message << '\n';
         return 2;
     }
 
-    const std::string executable = parsed.value.positionals.front();
+    const InspectTarget target = target_result.value;
+    const std::string& executable = target.executable;
+    const std::string display = inspect_display(target);
     const std::string mode = parsed.value.value("--mode").value_or("static");
 
     if (mode == "dynamic") {
@@ -226,7 +250,7 @@ int run_inspect(const std::vector<std::string>& args) {
     policy.inspect_version = parsed.value.has_flag("--detect-version");
 
     Discovery discovery(runner, help_parser, policy);
-    const CLI cli = discovery.discover(executable);
+    const CLI cli = discovery.discover_path(executable, target.command_path);
 
     TreeOptions tree_options;
     tree_options.ascii = parsed.value.has_flag("--ascii");
@@ -247,7 +271,7 @@ int run_inspect(const std::vector<std::string>& args) {
             return 4;
         }
 
-        std::cout << "Saved " << executable << " to " << *output << " ("
+        std::cout << "Saved " << display << " to " << *output << " ("
                   << count_commands(cli.root) << " commands)\n";
     } else if (parsed.value.has_flag("--tree")) {
         std::cout << TreeRenderer(tree_options).render(cli);
@@ -265,6 +289,9 @@ int run_inspect(const std::vector<std::string>& args) {
         if (cli.executable_path.has_value())
             std::cout << "executable: " << *cli.executable_path << '\n';
 
+        if (!target.command_path.empty())
+            std::cout << "command: " << display << '\n';
+
         if (cli.version.has_value())
             std::cout << "version: " << *cli.version << '\n';
 
@@ -272,8 +299,7 @@ int run_inspect(const std::vector<std::string>& args) {
     }
 
     if (!cli.root.explored) {
-        std::cerr << "error: could not discover help for " << executable
-                  << '\n';
+        std::cerr << "error: could not discover help for " << display << '\n';
         return 3;
     }
 

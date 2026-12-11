@@ -67,15 +67,35 @@ CLI Explorer::explore(
     const std::string& executable,
     ExplorationContext& context
 ) {
+    return explore_path(executable, {}, context);
+}
+
+CLI Explorer::explore_path(
+    const std::string& executable,
+    const std::vector<std::string>& command_path
+) {
+    ExplorationContext context(policy_);
+    return explore_path(executable, command_path, context);
+}
+
+CLI Explorer::explore_path(
+    const std::string& executable,
+    const std::vector<std::string>& command_path,
+    ExplorationContext& context
+) {
     CLI cli;
     cli.executable = executable;
     cli.schema_version = kSchemaVersion;
-    cli.root.name = executable;
-    cli.root.command_path = {executable};
+    cli.root.name =
+        command_path.empty() ? executable : command_path.back();
+
+    std::vector<std::string> path{executable};
+    path.insert(path.end(), command_path.begin(), command_path.end());
+    cli.root.command_path = path;
 
     discover_version(cli, context);
 
-    explore_command(cli.root, executable, {executable}, 0, context);
+    explore_command(cli.root, executable, path, 0, context);
 
     cli.discovery.status = cli.root.explored
                                ? DiscoveryStatus::Discovered

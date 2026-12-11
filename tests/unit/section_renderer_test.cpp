@@ -253,3 +253,11 @@ TEST(SectionRendererTest, FallsBackToTreeWhenSectionsAreMissing) {
 
     EXPECT_EQ(rendered, "root\n└── child\n");
 }
+
+TEST(SectionRendererTest, FallbackUsesFullPathForFocusedRoot) {
+    Command root;
+    root.name = "container";
+    root.command_path = {"docker", "container"};
+
+    EXPECT_EQ(SectionRenderer{}.render(root), "docker container\n");
+}

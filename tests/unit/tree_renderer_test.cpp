@@ -116,3 +116,12 @@ TEST(TreeRendererTest, FallsBackToExecutableName) {
 
     EXPECT_EQ(TreeRenderer{}.render(cli), "fallback\n");
 }
+
+TEST(TreeRendererTest, UsesCommandPathForFocusedRootLabel) {
+    CLI cli;
+    cli.executable = "docker";
+    cli.root.name = "container";
+    cli.root.command_path = {"docker", "container"};
+
+    EXPECT_EQ(TreeRenderer{}.render(cli), "docker container\n");
+}

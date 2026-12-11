@@ -221,7 +221,12 @@ std::string SectionRenderer::render(const Command& root) const {
         tree_options.show_status = options_.show_status;
         tree_options.color = options_.color;
 
-        return TreeRenderer(tree_options).render(root);
+        Command copy = root;
+
+        if (!copy.command_path.empty())
+            copy.name = join_path(copy.command_path);
+
+        return TreeRenderer(tree_options).render(copy);
     }
 
     const std::vector<std::string> path =

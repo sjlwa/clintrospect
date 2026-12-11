@@ -31,6 +31,40 @@ const Command* find_command(
     return nullptr;
 }
 
+TEST(ExplorerIntegrationTest, ExploresFocusedCommandPath) {
+    ProcessConfig config;
+    config.timeout = std::chrono::milliseconds(3000);
+
+    PosixProcessRunner runner(config);
+
+    ExplorationPolicy policy;
+    policy.max_depth = 0;
+    policy.inspect_version = false;
+
+    parser::GenericParser help_parser;
+    Explorer explorer(runner, help_parser, policy);
+
+    const std::string executable =
+        std::string(WRAIO_HELPER_DIR) + "/help_tree";
+
+    const CLI cli = explorer.explore_path(executable, {"alpha"});
+
+    EXPECT_EQ(cli.root.name, "alpha");
+    EXPECT_EQ(
+        cli.root.command_path,
+        (std::vector<std::string>{executable, "alpha"})
+    );
+    ASSERT_TRUE(cli.root.explored);
+    ASSERT_EQ(cli.root.sections.size(), 3U);
+    EXPECT_EQ(cli.root.sections[0].title, "Usage");
+    EXPECT_EQ(cli.root.sections[1].title, "Commands");
+    EXPECT_EQ(cli.root.sections[2].title, "Options");
+
+    ASSERT_EQ(cli.root.subcommands.size(), 1U);
+    EXPECT_EQ(cli.root.subcommands.front().name, "nested");
+    EXPECT_FALSE(cli.root.subcommands.front().explored);
+}
+
 TEST(ExplorerIntegrationTest, ExploresRealExecutableRecursively) {
     ProcessConfig config;
     config.timeout = std::chrono::milliseconds(3000);

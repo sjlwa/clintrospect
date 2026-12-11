@@ -24,9 +24,22 @@ public:
 
     CLI explore(const std::string& executable);
 
+    // Explores only a focused command path, e.g. {"group"} for "az group".
+    // The focused command becomes the root of the returned CLI.
+    CLI explore_path(
+        const std::string& executable,
+        const std::vector<std::string>& command_path
+    );
+
     // Uses an externally owned context so callers can cancel, inspect counts,
     // and read diagnostics.
     CLI explore(const std::string& executable, ExplorationContext& context);
+
+    CLI explore_path(
+        const std::string& executable,
+        const std::vector<std::string>& command_path,
+        ExplorationContext& context
+    );
 
 private:
     void explore_command(

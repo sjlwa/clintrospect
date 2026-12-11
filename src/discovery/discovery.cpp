@@ -74,4 +74,17 @@ CLI Discovery::discover(const std::string& executable) const {
     return cli;
 }
 
+CLI Discovery::discover_path(
+    const std::string& executable,
+    const std::vector<std::string>& command_path
+) const {
+    Explorer explorer(runner_, help_parser_, policy_);
+    CLI cli = explorer.explore_path(executable, command_path);
+
+    if (auto resolved = resolve_executable(executable))
+        cli.executable_path = std::move(*resolved);
+
+    return cli;
+}
+
 } // namespace wraio

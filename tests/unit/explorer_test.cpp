@@ -330,3 +330,87 @@ TEST(ExplorerTest, DepthZeroListsChildrenWithoutExploringThem) {
         EXPECT_EQ(child.exploration_status, ExplorationStatus::NotExplored);
     }
 }
+
+TEST(ExplorerTest, ExploresFocusedPathWithoutProbingRoot) {
+    FakeProcessRunner runner;
+
+    add_help(runner, "prog alpha --help", kAlphaHelp);
+
+    auto policy = test_policy();
+    policy.max_depth = 0;
+
+    parser::GenericParser help_parser;
+    Explorer explorer(runner, help_parser, policy);
+
+    const CLI cli = explorer.explore_path("prog", {"alpha"});
+
+    EXPECT_EQ(cli.root.name, "alpha");
+    EXPECT_EQ(
+        cli.root.command_path,
+        (std::vector<std::string>{"prog", "alpha"})
+    );
+    ASSERT_TRUE(cli.root.explored);
+    ASSERT_EQ(cli.root.subcommands.size(), 2U);
+
+    for (const auto& child : cli.root.subcommands) {
+        EXPECT_FALSE(child.explored);
+        EXPECT_EQ(child.exploration_status, ExplorationStatus::NotExplored);
+    }
+
+    EXPECT_EQ(
+        runner.calls,
+        (std::vector<std::string>{"prog alpha --help"})
+    );
+}
+
+TEST(ExplorerTest, ExploresFocusedPathDescendantsRelativeToTarget) {
+    FakeProcessRunner runner;
+
+    add_help(runner, "prog alpha --help", kAlphaHelp);
+    add_help(runner, "prog alpha one --help", kOneHelp);
+    add_help(runner, "prog alpha two --help", kTwoHelp);
+
+    auto policy = test_policy();
+    policy.max_depth = 1;
+
+    parser::GenericParser help_parser;
+    Explorer explorer(runner, help_parser, policy);
+
+    const CLI cli = explorer.explore_path("prog", {"alpha"});
+
+    ASSERT_TRUE(cli.root.explored);
+    ASSERT_EQ(cli.root.subcommands.size(), 2U);
+
+    for (const auto& child : cli.root.subcommands)
+        EXPECT_TRUE(child.explored);
+
+    EXPECT_EQ(
+        runner.calls,
+        (std::vector<std::string>{
+            "prog alpha --help",
+            "prog alpha one --help",
+            "prog alpha two --help",
+        })
+    );
+}
+
+TEST(ExplorerTest, ReportsFocusedPathFailureWithoutRootFallback) {
+    FakeProcessRunner runner;
+
+    parser::GenericParser help_parser;
+    Explorer explorer(runner, help_parser, test_policy());
+
+    const CLI cli = explorer.explore_path("prog", {"missing"});
+
+    EXPECT_FALSE(cli.root.explored);
+    EXPECT_EQ(cli.root.exploration_status, ExplorationStatus::Failed);
+    EXPECT_EQ(cli.discovery.status, DiscoveryStatus::Failed);
+    EXPECT_EQ(
+        runner.calls,
+        (std::vector<std::string>{
+            "prog missing --help",
+            "prog missing -h",
+            "prog missing help",
+        })
+    );
+}

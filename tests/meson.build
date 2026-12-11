@@ -22,6 +22,7 @@ test_cpp_args = [
 unit_tests = executable(
   'wraio_unit_tests',
   files(
+    'unit/command_line_test.cpp',
     'unit/command_renderer_test.cpp',
     'unit/core_model_test.cpp',
     'unit/explorer_test.cpp',
