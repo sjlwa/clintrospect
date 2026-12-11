@@ -1,11 +1,11 @@
-#include "wraio/parser/section_detector.hpp"
+#include "clintrospect/parser/section_detector.hpp"
 
-#include "wraio/parser/text_utils.hpp"
+#include "clintrospect/parser/text_utils.hpp"
 
 #include <cctype>
 #include <utility>
 
-namespace wraio::parser {
+namespace clintrospect::parser {
 namespace {
 
 bool starts_with_uppercase(std::string_view title) {
@@ -129,4 +129,4 @@ SectionHeading SectionDetector::detect(
     return heading;
 }
 
-} // namespace wraio::parser
+} // namespace clintrospect::parser

@@ -1,8 +1,8 @@
-#include "wraio/cli/argument_parser.hpp"
+#include "clintrospect/cli/argument_parser.hpp"
 
 #include <utility>
 
-namespace wraio::cli {
+namespace clintrospect::cli {
 
 ArgumentParser::ArgumentParser(
     std::set<std::string> value_options,
@@ -96,4 +96,4 @@ Result<ParsedArguments> ArgumentParser::parse(
     return result;
 }
 
-} // namespace wraio::cli
+} // namespace clintrospect::cli

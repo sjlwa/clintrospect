@@ -1,13 +1,13 @@
-#include "wraio/core/metadata.hpp"
-#include "wraio/core/types.hpp"
-#include "wraio/model/cli.hpp"
-#include "wraio/model/command.hpp"
+#include "clintrospect/core/metadata.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/model/cli.hpp"
+#include "clintrospect/model/command.hpp"
 
 #include <gtest/gtest.h>
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 
 TEST(CoreModelTest, CommandDefaultsAreUnclassified) {
     Command command;

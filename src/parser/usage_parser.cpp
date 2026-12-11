@@ -1,8 +1,8 @@
-#include "wraio/parser/usage_parser.hpp"
+#include "clintrospect/parser/usage_parser.hpp"
 
-#include "wraio/parser/text_utils.hpp"
+#include "clintrospect/parser/text_utils.hpp"
 
-namespace wraio::parser {
+namespace clintrospect::parser {
 
 std::string UsageParser::parse(const std::vector<std::string>& lines) const {
     std::string usage;
@@ -47,4 +47,4 @@ std::string UsageParser::parse(const std::vector<std::string>& lines) const {
     return trim(collapsed);
 }
 
-} // namespace wraio::parser
+} // namespace clintrospect::parser

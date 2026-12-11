@@ -1,10 +1,10 @@
-#include "wraio/query/query_engine.hpp"
+#include "clintrospect/query/query_engine.hpp"
 
-#include "wraio/core/errors.hpp"
-#include "wraio/core/types.hpp"
-#include "wraio/model/cli.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/model/option.hpp"
+#include "clintrospect/core/errors.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/model/cli.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/model/option.hpp"
 
 #include <gtest/gtest.h>
 
@@ -13,7 +13,7 @@
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 
 CLI make_cli() {
     CLI cli;

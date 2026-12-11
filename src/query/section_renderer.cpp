@@ -1,15 +1,15 @@
-#include "wraio/query/section_renderer.hpp"
+#include "clintrospect/query/section_renderer.hpp"
 
-#include "wraio/model/section.hpp"
-#include "wraio/query/command_label.hpp"
-#include "wraio/query/tree_renderer.hpp"
+#include "clintrospect/model/section.hpp"
+#include "clintrospect/query/command_label.hpp"
+#include "clintrospect/query/tree_renderer.hpp"
 
 #include <cstddef>
 #include <set>
 #include <string>
 #include <vector>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 std::string join_path(const std::vector<std::string>& parts) {
@@ -250,4 +250,4 @@ std::string SectionRenderer::render(const CLI& cli) const {
     return render(cli.root);
 }
 
-} // namespace wraio
+} // namespace clintrospect

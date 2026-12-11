@@ -1,13 +1,13 @@
-#include "wraio/parser/generic_parser.hpp"
+#include "clintrospect/parser/generic_parser.hpp"
 
-#include "wraio/parser/argument_parser.hpp"
-#include "wraio/parser/command_entry_parser.hpp"
-#include "wraio/parser/description_continuation_parser.hpp"
-#include "wraio/parser/option_parser.hpp"
-#include "wraio/parser/section_classifier.hpp"
-#include "wraio/parser/section_detector.hpp"
-#include "wraio/parser/text_utils.hpp"
-#include "wraio/parser/usage_parser.hpp"
+#include "clintrospect/parser/argument_parser.hpp"
+#include "clintrospect/parser/command_entry_parser.hpp"
+#include "clintrospect/parser/description_continuation_parser.hpp"
+#include "clintrospect/parser/option_parser.hpp"
+#include "clintrospect/parser/section_classifier.hpp"
+#include "clintrospect/parser/section_detector.hpp"
+#include "clintrospect/parser/text_utils.hpp"
+#include "clintrospect/parser/usage_parser.hpp"
 
 #include <algorithm>
 #include <optional>
@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-namespace wraio::parser {
+namespace clintrospect::parser {
 namespace {
 
 HelpLine make_line(const std::string& raw) {
@@ -610,4 +610,4 @@ ParseResult GenericParser::parse(
     return result;
 }
 
-} // namespace wraio::parser
+} // namespace clintrospect::parser

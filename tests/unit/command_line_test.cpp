@@ -1,4 +1,4 @@
-#include "wraio/cli/command_line.hpp"
+#include "clintrospect/cli/command_line.hpp"
 
 #include <gtest/gtest.h>
 
@@ -7,8 +7,8 @@
 
 namespace {
 
-using namespace wraio;
-using namespace wraio::cli;
+using namespace clintrospect;
+using namespace clintrospect::cli;
 
 TEST(CommandLineTest, SplitsPlainCommand) {
     const auto result = split_command_line("az group --help");

@@ -1,13 +1,13 @@
-#include "wraio/discovery/discovery.hpp"
+#include "clintrospect/discovery/discovery.hpp"
 
-#include "wraio/discovery/explorer.hpp"
+#include "clintrospect/discovery/explorer.hpp"
 
 #include <cstdlib>
 #include <string>
 #include <string_view>
 #include <unistd.h>
 
-namespace wraio {
+namespace clintrospect {
 
 std::optional<std::string> resolve_executable(const std::string& executable) {
     if (executable.empty())
@@ -87,4 +87,4 @@ CLI Discovery::discover_path(
     return cli;
 }
 
-} // namespace wraio
+} // namespace clintrospect

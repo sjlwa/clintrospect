@@ -1,4 +1,4 @@
-#include "wraio/execution/process_runner.hpp"
+#include "clintrospect/execution/process_runner.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 
 extern char** environ;
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -414,4 +414,4 @@ ProcessResult PosixProcessRunner::run(
     return result;
 }
 
-} // namespace wraio
+} // namespace clintrospect

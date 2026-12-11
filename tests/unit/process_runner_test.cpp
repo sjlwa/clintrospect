@@ -1,4 +1,4 @@
-#include "wraio/execution/process_runner.hpp"
+#include "clintrospect/execution/process_runner.hpp"
 
 #include <gtest/gtest.h>
 
@@ -10,18 +10,18 @@
 #include <thread>
 #include <unistd.h>
 
-#ifndef WRAIO_HELPER_DIR
-#define WRAIO_HELPER_DIR ""
+#ifndef CLINTROSPECT_HELPER_DIR
+#define CLINTROSPECT_HELPER_DIR ""
 #endif
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
 
 std::string helper(const std::string& name) {
-    return std::string(WRAIO_HELPER_DIR) + "/" + name;
+    return std::string(CLINTROSPECT_HELPER_DIR) + "/" + name;
 }
 
 std::string make_temp_path(const std::string& suffix) {
@@ -29,7 +29,7 @@ std::string make_temp_path(const std::string& suffix) {
 
     return (
         fs::temp_directory_path() /
-        ("wraio_test_" + std::to_string(::getpid()) + "_" +
+        ("clintrospect_test_" + std::to_string(::getpid()) + "_" +
          std::to_string(counter++) + suffix)
     ).string();
 }
@@ -54,7 +54,7 @@ TEST(ProcessRunnerTest, EmptyExecutableReportsSpawnError) {
 TEST(ProcessRunnerTest, MissingExecutableReportsSpawnError) {
     PosixProcessRunner runner;
 
-    const auto result = runner.run("wraio-nonexistent-binary-9f3a2b", {});
+    const auto result = runner.run("clintrospect-nonexistent-binary-9f3a2b", {});
 
     EXPECT_TRUE(result.spawn_error);
     EXPECT_FALSE(result.error_message.empty());

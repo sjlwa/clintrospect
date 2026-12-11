@@ -1,23 +1,23 @@
-#include "wraio/cli/app.hpp"
+#include "clintrospect/cli/app.hpp"
 
-#include "wraio/cli/argument_parser.hpp"
-#include "wraio/cli/command_line.hpp"
-#include "wraio/core/errors.hpp"
-#include "wraio/core/types.hpp"
-#include "wraio/discovery/discovery.hpp"
-#include "wraio/discovery/exploration_policy.hpp"
-#include "wraio/execution/process_config.hpp"
-#include "wraio/execution/process_runner.hpp"
-#include "wraio/model/argument.hpp"
-#include "wraio/model/cli.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/model/option.hpp"
-#include "wraio/parser/generic_parser.hpp"
-#include "wraio/query/command_renderer.hpp"
-#include "wraio/query/query_engine.hpp"
-#include "wraio/query/section_renderer.hpp"
-#include "wraio/query/tree_renderer.hpp"
-#include "wraio/storage/json_storage.hpp"
+#include "clintrospect/cli/argument_parser.hpp"
+#include "clintrospect/cli/command_line.hpp"
+#include "clintrospect/core/errors.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/discovery/discovery.hpp"
+#include "clintrospect/discovery/exploration_policy.hpp"
+#include "clintrospect/execution/process_config.hpp"
+#include "clintrospect/execution/process_runner.hpp"
+#include "clintrospect/model/argument.hpp"
+#include "clintrospect/model/cli.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/model/option.hpp"
+#include "clintrospect/parser/generic_parser.hpp"
+#include "clintrospect/query/command_renderer.hpp"
+#include "clintrospect/query/query_engine.hpp"
+#include "clintrospect/query/section_renderer.hpp"
+#include "clintrospect/query/tree_renderer.hpp"
+#include "clintrospect/storage/json_storage.hpp"
 
 #include <chrono>
 #include <cstddef>
@@ -27,14 +27,14 @@
 #include <string>
 #include <vector>
 
-namespace wraio::cli {
+namespace clintrospect::cli {
 namespace {
 
 void print_usage(std::ostream& out) {
-    out << "wraio - universal CLI introspection engine\n"
+    out << "clintrospect - universal CLI introspection engine\n"
         << "\n"
         << "Usage:\n"
-        << "  wraio <command> [options]\n"
+        << "  clintrospect <command> [options]\n"
         << "\n"
         << "Commands:\n"
         << "  inspect \"<command>\" [options] Inspect a CLI or focused command\n"
@@ -44,7 +44,7 @@ void print_usage(std::ostream& out) {
         << "  options <file.json> [path...] List options for a command\n"
         << "  export <file.json> -o <file>  Re-serialize a stored model\n"
         << "  validate <file.json>          Validate a stored model\n"
-        << "  version                       Show the WRAIO version\n"
+        << "  version                       Show the CLINTROSPECT version\n"
         << "  help                          Show this help message\n";
 }
 
@@ -170,14 +170,14 @@ int run_inspect(const std::vector<std::string>& args) {
 
     if (parsed.value.has_flag("--help") || parsed.value.has_flag("-h")) {
         std::cout
-            << "Usage: wraio inspect \"<executable> [subcommand...] [--help]\" "
+            << "Usage: clintrospect inspect \"<executable> [subcommand...] [--help]\" "
                "[options]\n"
             << "\n"
             << "Examples:\n"
-            << "  wraio inspect az\n"
-            << "  wraio inspect \"az group --help\"\n"
-            << "  wraio inspect \"docker container --help\"\n"
-            << "  wraio inspect \"az group\" --max-depth 1\n"
+            << "  clintrospect inspect az\n"
+            << "  clintrospect inspect \"az group --help\"\n"
+            << "  clintrospect inspect \"docker container --help\"\n"
+            << "  clintrospect inspect \"az group\" --max-depth 1\n"
             << "\n"
             << "Options:\n"
             << "  --mode static|dynamic|both   Exploration mode (default: static)\n"
@@ -328,7 +328,7 @@ int run_tree(const std::vector<std::string>& args) {
     }
 
     if (parsed.value.has_flag("--help") || parsed.value.has_flag("-h")) {
-        std::cout << "Usage: wraio tree <file.json> [options]\n";
+        std::cout << "Usage: clintrospect tree <file.json> [options]\n";
         return 0;
     }
 
@@ -596,7 +596,7 @@ int run(int argc, char** argv) {
     }
 
     if (command == "version" || command == "--version") {
-        std::cout << "wraio 0.1\n";
+        std::cout << "clintrospect 0.1\n";
         return 0;
     }
 
@@ -626,4 +626,4 @@ int run(int argc, char** argv) {
     return 2;
 }
 
-} // namespace wraio::cli
+} // namespace clintrospect::cli

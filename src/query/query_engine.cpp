@@ -1,12 +1,12 @@
-#include "wraio/query/query_engine.hpp"
+#include "clintrospect/query/query_engine.hpp"
 
-#include "wraio/query/command_search.hpp"
+#include "clintrospect/query/command_search.hpp"
 
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 std::vector<std::string> child_path(
@@ -280,4 +280,4 @@ std::vector<OptionMatch> QueryEngine::get_global_options(
     return matches;
 }
 
-} // namespace wraio
+} // namespace clintrospect

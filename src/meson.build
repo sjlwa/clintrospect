@@ -1,5 +1,5 @@
-wraio_core = static_library(
-  'wraio_core',
+clintrospect_core = static_library(
+  'clintrospect_core',
   files(
     'cli/app.cpp',
     'cli/argument_parser.cpp',
@@ -24,21 +24,21 @@ wraio_core = static_library(
     'storage/json_storage.cpp',
     'storage/schema_validator.cpp',
   ),
-  include_directories : wraio_include,
+  include_directories : clintrospect_include,
   dependencies : nlohmann_json,
   install : true,
 )
 
-wraio_dep = declare_dependency(
-  link_with : wraio_core,
-  include_directories : wraio_include,
+clintrospect_dep = declare_dependency(
+  link_with : clintrospect_core,
+  include_directories : clintrospect_include,
   dependencies : nlohmann_json,
 )
 
 executable(
-  'wraio',
+  'clintrospect',
   files('main.cpp'),
-  include_directories : wraio_include,
-  dependencies : wraio_dep,
+  include_directories : clintrospect_include,
+  dependencies : clintrospect_dep,
   install : true,
 )

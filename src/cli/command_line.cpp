@@ -1,11 +1,11 @@
-#include "wraio/cli/command_line.hpp"
+#include "clintrospect/cli/command_line.hpp"
 
 #include <cctype>
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace wraio::cli {
+namespace clintrospect::cli {
 namespace {
 
 bool is_space(char character) {
@@ -183,4 +183,4 @@ Result<InspectTarget> parse_inspect_target(
     return result;
 }
 
-} // namespace wraio::cli
+} // namespace clintrospect::cli

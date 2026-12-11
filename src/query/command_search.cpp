@@ -1,9 +1,9 @@
-#include "wraio/query/command_search.hpp"
+#include "clintrospect/query/command_search.hpp"
 
 #include <algorithm>
 #include <cctype>
 
-namespace wraio::search {
+namespace clintrospect::search {
 namespace {
 
 std::string lower(std::string_view value) {
@@ -38,4 +38,4 @@ bool text_matches(
     return haystack.find(needle) != std::string::npos;
 }
 
-} // namespace wraio::search
+} // namespace clintrospect::search

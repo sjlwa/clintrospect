@@ -1,12 +1,12 @@
-#include "wraio/parser/argument_parser.hpp"
+#include "clintrospect/parser/argument_parser.hpp"
 
-#include "wraio/parser/text_utils.hpp"
+#include "clintrospect/parser/text_utils.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <string_view>
 
-namespace wraio::parser {
+namespace clintrospect::parser {
 namespace {
 
 bool is_placeholder_name(std::string_view name) {
@@ -206,4 +206,4 @@ std::vector<Argument> ArgumentParser::parse_usage(const std::string& usage) cons
     return arguments;
 }
 
-} // namespace wraio::parser
+} // namespace clintrospect::parser

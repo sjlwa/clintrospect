@@ -1,10 +1,10 @@
-#include "wraio/discovery/exploration_context.hpp"
-#include "wraio/discovery/exploration_policy.hpp"
-#include "wraio/discovery/explorer.hpp"
-#include "wraio/execution/process_runner.hpp"
-#include "wraio/model/cli.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/parser/generic_parser.hpp"
+#include "clintrospect/discovery/exploration_context.hpp"
+#include "clintrospect/discovery/exploration_policy.hpp"
+#include "clintrospect/discovery/explorer.hpp"
+#include "clintrospect/execution/process_runner.hpp"
+#include "clintrospect/model/cli.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/parser/generic_parser.hpp"
 
 #include <gtest/gtest.h>
 
@@ -15,7 +15,7 @@
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 
 const char* kRootHelp =
     "Usage: prog [OPTIONS] COMMAND\n"

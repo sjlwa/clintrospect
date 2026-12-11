@@ -1,10 +1,10 @@
-#include "wraio/query/section_renderer.hpp"
+#include "clintrospect/query/section_renderer.hpp"
 
-#include "wraio/core/types.hpp"
-#include "wraio/model/argument.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/model/option.hpp"
-#include "wraio/model/section.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/model/argument.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/model/option.hpp"
+#include "clintrospect/model/section.hpp"
 
 #include <gtest/gtest.h>
 
@@ -12,7 +12,7 @@
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 
 Command make_root() {
     Command root;

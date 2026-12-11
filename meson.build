@@ -1,5 +1,5 @@
 project(
-  'wraio',
+  'clintrospect',
   'cpp',
   version : '0.1',
   meson_version : '>= 1.3.0',
@@ -11,7 +11,7 @@ project(
 
 nlohmann_json = dependency('nlohmann_json')
 
-wraio_include = include_directories('include')
+clintrospect_include = include_directories('include')
 
 subdir('src')
 subdir('tests')

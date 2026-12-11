@@ -1,8 +1,8 @@
-#include "wraio/discovery/exploration_context.hpp"
+#include "clintrospect/discovery/exploration_context.hpp"
 
 #include <utility>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -78,4 +78,4 @@ const std::vector<std::string>& ExplorationContext::diagnostics() const {
     return diagnostics_;
 }
 
-} // namespace wraio
+} // namespace clintrospect

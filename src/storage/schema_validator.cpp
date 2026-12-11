@@ -1,10 +1,10 @@
-#include "wraio/storage/schema_validator.hpp"
+#include "clintrospect/storage/schema_validator.hpp"
 
-#include "wraio/core/metadata.hpp"
+#include "clintrospect/core/metadata.hpp"
 
 #include <string>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 using nlohmann::json;
@@ -294,4 +294,4 @@ Error SchemaValidator::validate(const json& document) {
     return {};
 }
 
-} // namespace wraio
+} // namespace clintrospect

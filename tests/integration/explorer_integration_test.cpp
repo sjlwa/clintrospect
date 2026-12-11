@@ -1,9 +1,9 @@
-#include "wraio/discovery/exploration_policy.hpp"
-#include "wraio/discovery/explorer.hpp"
-#include "wraio/execution/process_runner.hpp"
-#include "wraio/model/cli.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/parser/generic_parser.hpp"
+#include "clintrospect/discovery/exploration_policy.hpp"
+#include "clintrospect/discovery/explorer.hpp"
+#include "clintrospect/execution/process_runner.hpp"
+#include "clintrospect/model/cli.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/parser/generic_parser.hpp"
 
 #include <gtest/gtest.h>
 
@@ -11,13 +11,13 @@
 #include <string>
 #include <vector>
 
-#ifndef WRAIO_HELPER_DIR
-#define WRAIO_HELPER_DIR ""
+#ifndef CLINTROSPECT_HELPER_DIR
+#define CLINTROSPECT_HELPER_DIR ""
 #endif
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 
 const Command* find_command(
     const std::vector<Command>& commands,
@@ -45,7 +45,7 @@ TEST(ExplorerIntegrationTest, ExploresFocusedCommandPath) {
     Explorer explorer(runner, help_parser, policy);
 
     const std::string executable =
-        std::string(WRAIO_HELPER_DIR) + "/help_tree";
+        std::string(CLINTROSPECT_HELPER_DIR) + "/help_tree";
 
     const CLI cli = explorer.explore_path(executable, {"alpha"});
 
@@ -79,7 +79,7 @@ TEST(ExplorerIntegrationTest, ExploresRealExecutableRecursively) {
     Explorer explorer(runner, help_parser, policy);
 
     const std::string executable =
-        std::string(WRAIO_HELPER_DIR) + "/help_tree";
+        std::string(CLINTROSPECT_HELPER_DIR) + "/help_tree";
 
     const CLI cli = explorer.explore(executable);
 

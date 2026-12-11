@@ -1,13 +1,13 @@
-#include "wraio/parser/section_classifier.hpp"
+#include "clintrospect/parser/section_classifier.hpp"
 
-#include "wraio/parser/text_utils.hpp"
+#include "clintrospect/parser/text_utils.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <string_view>
 #include <utility>
 
-namespace wraio::parser {
+namespace clintrospect::parser {
 namespace {
 
 constexpr std::size_t kNoIndent = static_cast<std::size_t>(-1);
@@ -240,4 +240,4 @@ SectionDecision SectionClassifier::classify(const HelpBlock& block) const {
     return {HelpSection::Other, false};
 }
 
-} // namespace wraio::parser
+} // namespace clintrospect::parser

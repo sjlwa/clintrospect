@@ -1,10 +1,10 @@
-#include "wraio/query/command_label.hpp"
+#include "clintrospect/query/command_label.hpp"
 
-#include "wraio/core/types.hpp"
+#include "clintrospect/core/types.hpp"
 
 #include <string>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 constexpr const char* kAnsiReset = "\033[0m";
@@ -61,4 +61,4 @@ std::string command_label(
     return result;
 }
 
-} // namespace wraio
+} // namespace clintrospect

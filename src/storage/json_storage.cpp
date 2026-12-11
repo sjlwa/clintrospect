@@ -1,12 +1,12 @@
-#include "wraio/storage/json_storage.hpp"
+#include "clintrospect/storage/json_storage.hpp"
 
-#include "wraio/core/metadata.hpp"
-#include "wraio/core/types.hpp"
-#include "wraio/model/argument.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/model/example.hpp"
-#include "wraio/model/option.hpp"
-#include "wraio/storage/schema_validator.hpp"
+#include "clintrospect/core/metadata.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/model/argument.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/model/example.hpp"
+#include "clintrospect/model/option.hpp"
+#include "clintrospect/storage/schema_validator.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -23,7 +23,7 @@
 #include <utility>
 #include <vector>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 using nlohmann::json;
@@ -823,4 +823,4 @@ Error JsonStorage::update(const CLI& cli, const std::string& path) const {
     return save(merge_cli(loaded.value, cli), path);
 }
 
-} // namespace wraio
+} // namespace clintrospect

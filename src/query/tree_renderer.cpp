@@ -1,12 +1,12 @@
-#include "wraio/query/tree_renderer.hpp"
+#include "clintrospect/query/tree_renderer.hpp"
 
-#include "wraio/query/command_label.hpp"
+#include "clintrospect/query/command_label.hpp"
 
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 std::string join_command_path(const std::vector<std::string>& parts) {
@@ -88,4 +88,4 @@ std::string TreeRenderer::render(const CLI& cli) const {
     return render(copy);
 }
 
-} // namespace wraio
+} // namespace clintrospect

@@ -15,12 +15,12 @@ help_tree = executable('help_tree', files('helpers/help_tree.cpp'))
 helper_dir = meson.current_build_dir()
 fixture_dir = join_paths(meson.current_source_dir(), 'fixtures')
 test_cpp_args = [
-  '-DWRAIO_HELPER_DIR="' + helper_dir + '"',
-  '-DWRAIO_FIXTURE_DIR="' + fixture_dir + '"',
+  '-DCLINTROSPECT_HELPER_DIR="' + helper_dir + '"',
+  '-DCLINTROSPECT_FIXTURE_DIR="' + fixture_dir + '"',
 ]
 
 unit_tests = executable(
-  'wraio_unit_tests',
+  'clintrospect_unit_tests',
   files(
     'unit/command_line_test.cpp',
     'unit/command_renderer_test.cpp',
@@ -33,8 +33,8 @@ unit_tests = executable(
     'unit/section_renderer_test.cpp',
     'unit/tree_renderer_test.cpp',
   ),
-  include_directories : wraio_include,
-  dependencies : [wraio_dep, gtest_dep],
+  include_directories : clintrospect_include,
+  dependencies : [clintrospect_dep, gtest_dep],
   cpp_args : test_cpp_args,
 )
 
@@ -46,10 +46,10 @@ test(
 )
 
 integration_tests = executable(
-  'wraio_integration_tests',
+  'clintrospect_integration_tests',
   files('integration/explorer_integration_test.cpp'),
-  include_directories : wraio_include,
-  dependencies : [wraio_dep, gtest_dep],
+  include_directories : clintrospect_include,
+  dependencies : [clintrospect_dep, gtest_dep],
   cpp_args : test_cpp_args,
 )
 

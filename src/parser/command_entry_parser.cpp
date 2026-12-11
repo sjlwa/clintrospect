@@ -1,10 +1,10 @@
-#include "wraio/parser/command_entry_parser.hpp"
+#include "clintrospect/parser/command_entry_parser.hpp"
 
-#include "wraio/parser/text_utils.hpp"
+#include "clintrospect/parser/text_utils.hpp"
 
 #include <algorithm>
 
-namespace wraio::parser {
+namespace clintrospect::parser {
 namespace {
 
 bool valid_command_name(const std::string& name) {
@@ -64,4 +64,4 @@ std::optional<Command> CommandEntryParser::parse(const std::string& line) const 
     return command;
 }
 
-} // namespace wraio::parser
+} // namespace clintrospect::parser

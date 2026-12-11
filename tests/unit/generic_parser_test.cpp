@@ -1,9 +1,9 @@
-#include "wraio/parser/generic_parser.hpp"
+#include "clintrospect/parser/generic_parser.hpp"
 
-#include "wraio/core/types.hpp"
-#include "wraio/model/argument.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/model/option.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/model/argument.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/model/option.hpp"
 
 #include <gtest/gtest.h>
 
@@ -14,17 +14,17 @@
 #include <string>
 #include <vector>
 
-#ifndef WRAIO_FIXTURE_DIR
-#define WRAIO_FIXTURE_DIR ""
+#ifndef CLINTROSPECT_FIXTURE_DIR
+#define CLINTROSPECT_FIXTURE_DIR ""
 #endif
 
 namespace {
 
-using namespace wraio;
-using namespace wraio::parser;
+using namespace clintrospect;
+using namespace clintrospect::parser;
 
 std::string read_fixture(const std::string& name) {
-    const std::string path = std::string(WRAIO_FIXTURE_DIR) + "/" + name;
+    const std::string path = std::string(CLINTROSPECT_FIXTURE_DIR) + "/" + name;
     std::ifstream file(path);
 
     if (!file)

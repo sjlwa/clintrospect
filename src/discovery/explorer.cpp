@@ -1,13 +1,13 @@
-#include "wraio/discovery/explorer.hpp"
+#include "clintrospect/discovery/explorer.hpp"
 
-#include "wraio/core/types.hpp"
-#include "wraio/parser/text_utils.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/parser/text_utils.hpp"
 
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 std::string join_path(const std::vector<std::string>& path) {
@@ -275,4 +275,4 @@ void Explorer::explore_command(
         command.exploration_status = ExplorationStatus::Partial;
 }
 
-} // namespace wraio
+} // namespace clintrospect

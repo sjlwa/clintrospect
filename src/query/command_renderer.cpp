@@ -1,15 +1,15 @@
-#include "wraio/query/command_renderer.hpp"
+#include "clintrospect/query/command_renderer.hpp"
 
-#include "wraio/model/argument.hpp"
-#include "wraio/model/example.hpp"
-#include "wraio/model/option.hpp"
-#include "wraio/model/section.hpp"
+#include "clintrospect/model/argument.hpp"
+#include "clintrospect/model/example.hpp"
+#include "clintrospect/model/option.hpp"
+#include "clintrospect/model/section.hpp"
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-namespace wraio {
+namespace clintrospect {
 namespace {
 
 std::string join(const std::vector<std::string>& parts) {
@@ -320,4 +320,4 @@ std::string CommandRenderer::render_options(const Command& command) const {
     return output;
 }
 
-} // namespace wraio
+} // namespace clintrospect

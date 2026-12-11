@@ -1,12 +1,12 @@
-#include "wraio/storage/json_storage.hpp"
+#include "clintrospect/storage/json_storage.hpp"
 
-#include "wraio/core/errors.hpp"
-#include "wraio/core/types.hpp"
-#include "wraio/model/argument.hpp"
-#include "wraio/model/cli.hpp"
-#include "wraio/model/command.hpp"
-#include "wraio/model/example.hpp"
-#include "wraio/model/option.hpp"
+#include "clintrospect/core/errors.hpp"
+#include "clintrospect/core/types.hpp"
+#include "clintrospect/model/argument.hpp"
+#include "clintrospect/model/cli.hpp"
+#include "clintrospect/model/command.hpp"
+#include "clintrospect/model/example.hpp"
+#include "clintrospect/model/option.hpp"
 
 #include <gtest/gtest.h>
 
@@ -17,7 +17,7 @@
 
 namespace {
 
-using namespace wraio;
+using namespace clintrospect;
 namespace fs = std::filesystem;
 
 std::string temp_path(const std::string& suffix) {
@@ -25,7 +25,7 @@ std::string temp_path(const std::string& suffix) {
 
     return (
         fs::temp_directory_path() /
-        ("wraio_json_" + std::to_string(::getpid()) + "_" +
+        ("clintrospect_json_" + std::to_string(::getpid()) + "_" +
          std::to_string(counter++) + suffix)
     ).string();
 }
@@ -360,7 +360,7 @@ TEST(JsonStorageTest, SaveToMissingDirectoryFails) {
     JsonStorage storage;
 
     const std::string path =
-        "/nonexistent-wraio-dir/subdir/model.json";
+        "/nonexistent-clintrospect-dir/subdir/model.json";
 
     const auto error = storage.save(make_cli(), path);
     EXPECT_EQ(error.code, ErrorCode::IoError);
