@@ -98,6 +98,88 @@ const char* to_string(ExplorationStatus value) {
     }
 }
 
+const char* to_string(SectionKind value) {
+    switch (value) {
+    case SectionKind::Usage:
+        return "Usage";
+    case SectionKind::Description:
+        return "Description";
+    case SectionKind::Context:
+        return "Context";
+    case SectionKind::Commands:
+        return "Commands";
+    case SectionKind::Options:
+        return "Options";
+    case SectionKind::Arguments:
+        return "Arguments";
+    case SectionKind::Examples:
+        return "Examples";
+    case SectionKind::EnvironmentVariables:
+        return "EnvironmentVariables";
+    case SectionKind::Other:
+        return "Other";
+    case SectionKind::Unknown:
+    default:
+        return "Unknown";
+    }
+}
+
+const char* to_string(SectionEntryKind value) {
+    switch (value) {
+    case SectionEntryKind::Command:
+        return "Command";
+    case SectionEntryKind::Option:
+        return "Option";
+    case SectionEntryKind::Argument:
+        return "Argument";
+    case SectionEntryKind::Example:
+        return "Example";
+    case SectionEntryKind::EnvironmentVariable:
+        return "EnvironmentVariable";
+    case SectionEntryKind::Text:
+    default:
+        return "Text";
+    }
+}
+
+SectionKind section_kind_from_string(const std::string& value) {
+    if (value == "Usage")
+        return SectionKind::Usage;
+    if (value == "Description")
+        return SectionKind::Description;
+    if (value == "Context")
+        return SectionKind::Context;
+    if (value == "Commands")
+        return SectionKind::Commands;
+    if (value == "Options")
+        return SectionKind::Options;
+    if (value == "Arguments")
+        return SectionKind::Arguments;
+    if (value == "Examples")
+        return SectionKind::Examples;
+    if (value == "EnvironmentVariables")
+        return SectionKind::EnvironmentVariables;
+    if (value == "Other")
+        return SectionKind::Other;
+
+    return SectionKind::Unknown;
+}
+
+SectionEntryKind section_entry_kind_from_string(const std::string& value) {
+    if (value == "Command")
+        return SectionEntryKind::Command;
+    if (value == "Option")
+        return SectionEntryKind::Option;
+    if (value == "Argument")
+        return SectionEntryKind::Argument;
+    if (value == "Example")
+        return SectionEntryKind::Example;
+    if (value == "EnvironmentVariable")
+        return SectionEntryKind::EnvironmentVariable;
+
+    return SectionEntryKind::Text;
+}
+
 ValueType value_type_from_string(const std::string& value) {
     if (value == "String")
         return ValueType::String;
@@ -323,12 +405,63 @@ Example example_from_json(const json& object) {
     return example;
 }
 
+json section_entry_to_json(const SectionEntry& entry) {
+    return json{
+        {"kind", to_string(entry.kind)},
+        {"label", entry.label},
+        {"description", entry.description},
+        {"global", entry.global},
+        {"lines", entry.lines},
+    };
+}
+
+SectionEntry section_entry_from_json(const json& object) {
+    SectionEntry entry;
+
+    entry.kind =
+        section_entry_kind_from_string(string_or(object, "kind", "Text"));
+    entry.label = string_or(object, "label");
+    entry.description = string_or(object, "description");
+    entry.global = bool_or(object, "global", false);
+    entry.lines = string_array_from(object, "lines");
+
+    return entry;
+}
+
+json section_to_json(const CommandSection& section) {
+    json entries = json::array();
+
+    for (const auto& entry : section.entries)
+        entries.push_back(section_entry_to_json(entry));
+
+    return json{
+        {"title", section.title},
+        {"kind", to_string(section.kind)},
+        {"entries", std::move(entries)},
+    };
+}
+
+CommandSection section_from_json(const json& object) {
+    CommandSection section;
+
+    section.title = string_or(object, "title");
+    section.kind = section_kind_from_string(string_or(object, "kind", "Unknown"));
+
+    if (object.contains("entries") && object["entries"].is_array()) {
+        for (const auto& item : object["entries"])
+            section.entries.push_back(section_entry_from_json(item));
+    }
+
+    return section;
+}
+
 json command_to_json(const Command& command) {
     json options = json::array();
     json global_options = json::array();
     json arguments = json::array();
     json subcommands = json::array();
     json examples = json::array();
+    json sections = json::array();
 
     for (const auto& option : command.options)
         options.push_back(option_to_json(option));
@@ -345,6 +478,9 @@ json command_to_json(const Command& command) {
     for (const auto& example : command.examples)
         examples.push_back(example_to_json(example));
 
+    for (const auto& section : command.sections)
+        sections.push_back(section_to_json(section));
+
     return json{
         {"name", command.name},
         {"description", command.description},
@@ -355,6 +491,7 @@ json command_to_json(const Command& command) {
         {"arguments", std::move(arguments)},
         {"subcommands", std::move(subcommands)},
         {"examples", std::move(examples)},
+        {"sections", std::move(sections)},
         {"explored", command.explored},
         {"has_help", command.has_help},
         {"exploration_status", to_string(command.exploration_status)},
@@ -388,6 +525,11 @@ Command command_from_json(const json& object) {
     if (object.contains("examples") && object["examples"].is_array()) {
         for (const auto& item : object["examples"])
             command.examples.push_back(example_from_json(item));
+    }
+
+    if (object.contains("sections") && object["sections"].is_array()) {
+        for (const auto& item : object["sections"])
+            command.sections.push_back(section_from_json(item));
     }
 
     // Accept the older "commands" key for backward compatibility.
@@ -536,6 +678,9 @@ Command merge_command(const Command& base, const Command& incoming) {
 
     if (!incoming.examples.empty())
         merged.examples = incoming.examples;
+
+    if (!incoming.sections.empty())
+        merged.sections = incoming.sections;
 
     if (incoming.explored)
         merged.explored = true;

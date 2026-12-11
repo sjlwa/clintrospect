@@ -1,65 +1,23 @@
 #include "wraio/query/tree_renderer.hpp"
 
-#include "wraio/core/types.hpp"
+#include "wraio/query/command_label.hpp"
 
 #include <string>
 #include <utility>
 
 namespace wraio {
-namespace {
-
-constexpr const char* kAnsiReset = "\033[0m";
-constexpr const char* kAnsiGreen = "\033[32m";
-constexpr const char* kAnsiYellow = "\033[33m";
-constexpr const char* kAnsiRed = "\033[31m";
-
-} // namespace
 
 TreeRenderer::TreeRenderer(TreeOptions options) : options_(std::move(options)) {
 }
 
 std::string TreeRenderer::label(const Command& command) const {
-    std::string result = command.name;
+    CommandLabelOptions label_options;
+    label_options.show_descriptions = options_.show_descriptions;
+    label_options.show_option_counts = options_.show_option_counts;
+    label_options.show_status = options_.show_status;
+    label_options.color = options_.color;
 
-    if (options_.show_option_counts) {
-        const std::size_t count =
-            command.options.size() + command.global_options.size();
-        result += " (" + std::to_string(count) + " options)";
-    }
-
-    if (options_.show_status) {
-        switch (command.exploration_status) {
-        case ExplorationStatus::Explored:
-            break;
-        case ExplorationStatus::Partial:
-            result += " [partial]";
-            break;
-        case ExplorationStatus::Failed:
-            result += " [failed]";
-            break;
-        case ExplorationStatus::NotExplored:
-            result += " [not explored]";
-            break;
-        }
-    }
-
-    if (options_.show_descriptions && !command.description.empty())
-        result += " - " + command.description;
-
-    if (options_.color) {
-        const char* color = kAnsiGreen;
-
-        if (command.exploration_status == ExplorationStatus::Failed)
-            color = kAnsiRed;
-        else if (command.exploration_status == ExplorationStatus::Partial)
-            color = kAnsiYellow;
-        else if (!command.explored)
-            color = kAnsiYellow;
-
-        return std::string(color) + result + kAnsiReset;
-    }
-
-    return result;
+    return command_label(command, label_options);
 }
 
 void TreeRenderer::render_children(

@@ -22,11 +22,15 @@ test_cpp_args = [
 unit_tests = executable(
   'wraio_unit_tests',
   files(
+    'unit/command_renderer_test.cpp',
     'unit/core_model_test.cpp',
     'unit/explorer_test.cpp',
     'unit/generic_parser_test.cpp',
     'unit/json_storage_test.cpp',
     'unit/process_runner_test.cpp',
+    'unit/query_engine_test.cpp',
+    'unit/section_renderer_test.cpp',
+    'unit/tree_renderer_test.cpp',
   ),
   include_directories : wraio_include,
   dependencies : [wraio_dep, gtest_dep],

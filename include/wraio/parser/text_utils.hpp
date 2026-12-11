@@ -116,36 +116,79 @@ inline std::vector<std::string> split_whitespace(std::string_view value) {
     return tokens;
 }
 
-// Splits a trimmed line at the first run of two or more spaces (or a tab).
-// Everything before is treated as the signature, everything after as the
-// description. Lines without such a gap have an empty description.
+// Splits an entry into its signature and description. Supported separators
+// are "name : description", "name: description", and the usual tab or
+// two-or-more-space gap. A leading ':' is removed from the description.
 inline std::pair<std::string, std::string> split_signature_description(
     std::string_view line
 ) {
-    std::size_t i = 0;
+    std::size_t gap = std::string_view::npos;
 
-    while (i < line.size()) {
-        if (line[i] == ' ' || line[i] == '\t') {
-            std::size_t j = i;
-
-            while (j < line.size() && (line[j] == ' ' || line[j] == '\t'))
-                ++j;
-
-            if ((j - i) >= 2 || line[i] == '\t') {
-                return {
-                    trim(line.substr(0, i)),
-                    trim(line.substr(j))
-                };
-            }
-
-            i = j;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        if (line[i] != ' ' && line[i] != '\t')
             continue;
+
+        std::size_t j = i;
+
+        while (j < line.size() && (line[j] == ' ' || line[j] == '\t'))
+            ++j;
+
+        if ((j - i) >= 2 || line[i] == '\t') {
+            gap = i;
+            break;
         }
 
-        ++i;
+        i = j;
     }
 
-    return {trim(line), ""};
+    std::size_t first_space = std::string_view::npos;
+
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        if (line[i] == ' ' || line[i] == '\t') {
+            first_space = i;
+            break;
+        }
+    }
+
+    std::size_t colon = std::string_view::npos;
+
+    for (std::size_t i = 1; i < line.size(); ++i) {
+        if (line[i] != ':')
+            continue;
+
+        const bool previous_space = line[i - 1] == ' ' || line[i - 1] == '\t';
+        const bool next_space =
+            i + 1 >= line.size() || line[i + 1] == ' ' || line[i + 1] == '\t';
+        const bool attached_to_first_token =
+            !previous_space && next_space && i + 1 == first_space;
+
+        if ((previous_space && next_space) || attached_to_first_token) {
+            colon = i;
+            break;
+        }
+    }
+
+    if (colon != std::string_view::npos &&
+        (gap == std::string_view::npos || colon < gap)) {
+        return {
+            trim(line.substr(0, colon)),
+            trim(line.substr(colon + 1))
+        };
+    }
+
+    std::string description;
+
+    std::string_view signature = line;
+
+    if (gap != std::string_view::npos) {
+        signature = line.substr(0, gap);
+        description = trim(line.substr(gap));
+    }
+
+    while (!description.empty() && description.front() == ':')
+        description.erase(description.begin());
+
+    return {trim(signature), trim(description)};
 }
 
 inline std::vector<std::string> split_choice_list(std::string_view inner) {

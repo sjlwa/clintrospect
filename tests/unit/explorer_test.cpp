@@ -123,6 +123,7 @@ const Command* find_command(
 
 ExplorationPolicy test_policy() {
     ExplorationPolicy policy;
+    policy.max_depth = 5;
     policy.inspect_version = false;
 
     return policy;
@@ -306,4 +307,26 @@ TEST(ExplorerTest, RejectsOutputThatIsNotHelp) {
     EXPECT_FALSE(cli.root.has_help);
     EXPECT_EQ(cli.root.exploration_status, ExplorationStatus::Failed);
     EXPECT_EQ(cli.discovery.status, DiscoveryStatus::Failed);
+}
+
+TEST(ExplorerTest, DepthZeroListsChildrenWithoutExploringThem) {
+    FakeProcessRunner runner;
+
+    add_help(runner, "prog --help", kRootHelp);
+
+    auto policy = test_policy();
+    policy.max_depth = 0;
+
+    parser::GenericParser help_parser;
+    Explorer explorer(runner, help_parser, policy);
+
+    const CLI cli = explorer.explore("prog");
+
+    ASSERT_TRUE(cli.root.explored);
+    ASSERT_EQ(cli.root.subcommands.size(), 2U);
+
+    for (const auto& child : cli.root.subcommands) {
+        EXPECT_FALSE(child.explored);
+        EXPECT_EQ(child.exploration_status, ExplorationStatus::NotExplored);
+    }
 }

@@ -5,6 +5,7 @@
 #include "wraio/model/argument.hpp"
 #include "wraio/model/example.hpp"
 #include "wraio/model/option.hpp"
+#include "wraio/model/section.hpp"
 
 #include <optional>
 #include <string>
@@ -27,6 +28,11 @@ struct Command {
     std::vector<Argument> arguments;
     std::vector<Command> subcommands;
     std::vector<Example> examples;
+
+    // The help output organized by its original section headings. This is the
+    // presentation layer; the normalized fields above remain authoritative for
+    // querying and tree/search operations.
+    std::vector<CommandSection> sections;
 
     bool explored = false;
     bool has_help = false;

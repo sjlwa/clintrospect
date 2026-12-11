@@ -1,36 +1,30 @@
 #pragma once
 
+#include "wraio/model/section.hpp"
+
+#include <cstddef>
 #include <string>
 
 namespace wraio::parser {
 
-enum class HelpSection {
-    Unknown,
-    Usage,
-    Description,
-    Commands,
-    Options,
-    Arguments,
-    Examples,
-    EnvironmentVariables,
-    Other
-};
+using HelpSection = SectionKind;
 
 struct SectionHeading {
-    HelpSection section = HelpSection::Unknown;
-
-    // True when the heading refers to global options/flags.
-    bool global = false;
-
-    // Content that followed an inline heading, e.g. "Usage: prog [OPTIONS]".
+    bool is_heading = false;
+    std::string title;
     std::string inline_content;
 };
 
-// Recognizes common help section headings. Headings may stand alone or be
-// followed by inline content after a colon.
+// Detects section headings structurally rather than by matching a fixed list
+// of framework-specific names. A heading is an unindented short line that
+// either carries a colon or is followed by a more-indented block.
 class SectionDetector {
 public:
-    SectionHeading detect(const std::string& line) const;
+    SectionHeading detect(
+        const std::string& line,
+        std::size_t baseline,
+        const std::string* next_nonempty = nullptr
+    ) const;
 };
 
 } // namespace wraio::parser

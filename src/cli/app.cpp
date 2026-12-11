@@ -12,7 +12,9 @@
 #include "wraio/model/command.hpp"
 #include "wraio/model/option.hpp"
 #include "wraio/parser/generic_parser.hpp"
+#include "wraio/query/command_renderer.hpp"
 #include "wraio/query/query_engine.hpp"
+#include "wraio/query/section_renderer.hpp"
 #include "wraio/query/tree_renderer.hpp"
 #include "wraio/storage/json_storage.hpp"
 
@@ -34,7 +36,7 @@ void print_usage(std::ostream& out) {
         << "  wraio <command> [options]\n"
         << "\n"
         << "Commands:\n"
-        << "  inspect <executable>          Explore a CLI and print its tree\n"
+        << "  inspect <executable>          Explore a CLI and print its sections\n"
         << "  tree <file.json>              Render a stored command tree\n"
         << "  show <file.json> [path...]    Show details for a command\n"
         << "  search <file.json> <text>     Search commands and options\n"
@@ -67,17 +69,6 @@ std::size_t count_commands(const Command& command) {
     return total;
 }
 
-std::string argument_display(const Argument& argument) {
-    std::string result = argument.required
-                             ? "<" + argument.name + ">"
-                             : "[" + argument.name + "]";
-
-    if (argument.variadic)
-        result += "...";
-
-    return result;
-}
-
 std::string option_signature(const Option& option) {
     std::string result;
 
@@ -97,59 +88,6 @@ std::string option_signature(const Option& option) {
     }
 
     return result;
-}
-
-void print_option(std::ostream& out, const Option& option) {
-    out << "  " << option_signature(option);
-
-    if (!option.description.empty())
-        out << "  " << option.description;
-
-    out << '\n';
-}
-
-void print_command(std::ostream& out, const Command& command) {
-    const std::vector<std::string> path =
-        command.command_path.empty()
-            ? std::vector<std::string>{command.name}
-            : command.command_path;
-
-    out << join(path) << '\n';
-
-    if (!command.description.empty())
-        out << command.description << '\n';
-
-    if (command.usage.has_value())
-        out << "\nUsage: " << *command.usage << '\n';
-
-    if (!command.arguments.empty()) {
-        out << "\nArguments:\n";
-
-        for (const auto& argument : command.arguments)
-            out << "  " << argument_display(argument) << "  "
-                << argument.description << '\n';
-    }
-
-    if (!command.options.empty()) {
-        out << "\nOptions:\n";
-
-        for (const auto& option : command.options)
-            print_option(out, option);
-    }
-
-    if (!command.global_options.empty()) {
-        out << "\nGlobal Options:\n";
-
-        for (const auto& option : command.global_options)
-            print_option(out, option);
-    }
-
-    if (!command.examples.empty()) {
-        out << "\nExamples:\n";
-
-        for (const auto& example : command.examples)
-            out << "  " << example.command << '\n';
-    }
 }
 
 bool parse_size(const std::optional<std::string>& text, std::size_t& value) {
@@ -199,7 +137,16 @@ Result<CLI> load_cli(const std::string& path) {
 int run_inspect(const std::vector<std::string>& args) {
     ArgumentParser parser(
         {"--mode", "--max-depth", "--max-commands", "--timeout", "--output"},
-        {"--verbose", "--ascii", "--status", "--descriptions", "-h", "--help"}
+        {
+            "--verbose",
+            "--ascii",
+            "--status",
+            "--descriptions",
+            "--detect-version",
+            "--tree",
+            "-h",
+            "--help",
+        }
     );
 
     const auto parsed = parser.parse(args);
@@ -215,14 +162,16 @@ int run_inspect(const std::vector<std::string>& args) {
             << "\n"
             << "Options:\n"
             << "  --mode static|dynamic|both   Exploration mode (default: static)\n"
-            << "  --max-depth N                Maximum command depth (default: 5)\n"
+            << "  --max-depth N                Maximum command depth (default: 0)\n"
             << "  --max-commands N             Maximum commands (default: 500)\n"
             << "  --timeout MS                 Per-process timeout (default: 5000)\n"
             << "  --output FILE                Save the explored model as JSON\n"
+            << "  --detect-version             Probe for the executable version\n"
+            << "  --tree                       Render the command hierarchy instead\n"
             << "  --verbose                    Show extra information\n"
-            << "  --ascii                      Use ASCII tree connectors\n"
+            << "  --ascii                      Use ASCII tree connectors with --tree\n"
             << "  --status                     Show exploration status markers\n"
-            << "  --descriptions               Show command descriptions\n";
+            << "  --descriptions               Show entry descriptions\n";
         return 0;
     }
 
@@ -246,7 +195,7 @@ int run_inspect(const std::vector<std::string>& args) {
         return 2;
     }
 
-    std::size_t max_depth = 5;
+    std::size_t max_depth = 0;
     std::size_t max_commands = 500;
     long long timeout_ms = 5000;
 
@@ -274,6 +223,7 @@ int run_inspect(const std::vector<std::string>& args) {
     ExplorationPolicy policy;
     policy.max_depth = max_depth;
     policy.max_commands = max_commands;
+    policy.inspect_version = parsed.value.has_flag("--detect-version");
 
     Discovery discovery(runner, help_parser, policy);
     const CLI cli = discovery.discover(executable);
@@ -282,6 +232,11 @@ int run_inspect(const std::vector<std::string>& args) {
     tree_options.ascii = parsed.value.has_flag("--ascii");
     tree_options.show_descriptions = parsed.value.has_flag("--descriptions");
     tree_options.show_status = parsed.value.has_flag("--status");
+
+    SectionRenderOptions section_options;
+    section_options.show_descriptions =
+        parsed.value.has_flag("--descriptions");
+    section_options.show_status = parsed.value.has_flag("--status");
 
     if (const auto output = parsed.value.value("--output"); output.has_value()) {
         JsonStorage storage;
@@ -294,8 +249,16 @@ int run_inspect(const std::vector<std::string>& args) {
 
         std::cout << "Saved " << executable << " to " << *output << " ("
                   << count_commands(cli.root) << " commands)\n";
-    } else {
+    } else if (parsed.value.has_flag("--tree")) {
         std::cout << TreeRenderer(tree_options).render(cli);
+    } else {
+        std::cout << SectionRenderer(section_options).render(cli);
+    }
+
+    if (max_depth == 0 && !cli.root.subcommands.empty() &&
+        !parsed.value.has_flag("--verbose")) {
+        std::cerr << "note: direct commands listed but not explored; use "
+                     "--max-depth N to explore deeper\n";
     }
 
     if (parsed.value.has_flag("--verbose")) {
@@ -405,7 +368,7 @@ int run_show(const std::vector<std::string>& args) {
         return 3;
     }
 
-    print_command(std::cout, *found.value);
+    std::cout << CommandRenderer{}.render(*found.value);
     return 0;
 }
 
@@ -507,18 +470,15 @@ int run_options(const std::vector<std::string>& args) {
         return 3;
     }
 
-    if (found.value->options.empty() && found.value->global_options.empty()) {
+    const std::string rendered = CommandRenderer{}.render_options(*found.value);
+
+    if (rendered.empty()) {
         std::cout << "No options for " << join(found.value->command_path)
                   << '\n';
         return 0;
     }
 
-    for (const auto& option : found.value->options)
-        print_option(std::cout, option);
-
-    for (const auto& option : found.value->global_options)
-        print_option(std::cout, option);
-
+    std::cout << rendered;
     return 0;
 }
 

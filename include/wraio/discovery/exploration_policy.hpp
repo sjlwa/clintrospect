@@ -10,7 +10,8 @@ namespace wraio {
 // Controls how a CLI is explored. Probe arguments are appended to the current
 // command path, e.g. {"container", "--help"}.
 struct ExplorationPolicy {
-    std::size_t max_depth = 5;
+    // Zero means root help only; direct children are listed but not probed.
+    std::size_t max_depth = 0;
     std::size_t max_commands = 500;
 
     // Zero means no time budget.
@@ -22,7 +23,8 @@ struct ExplorationPolicy {
         {"help"},
     };
 
-    bool inspect_version = true;
+    // Version probing is opt-in because it starts another process per run.
+    bool inspect_version = false;
 
     std::vector<std::vector<std::string>> version_probes{
         {"--version"},

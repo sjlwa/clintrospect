@@ -98,6 +98,33 @@ CLI make_cli() {
     example.source = "help";
     root.examples.push_back(example);
 
+    CommandSection local_options;
+    local_options.title = "Options";
+    local_options.kind = SectionKind::Options;
+
+    SectionEntry host_entry;
+    host_entry.kind = SectionEntryKind::Option;
+    host_entry.label = "-H, --host list";
+    host_entry.description = "Daemon socket to connect to";
+    host_entry.lines = {"-H, --host list  Daemon socket to connect to"};
+    local_options.entries.push_back(host_entry);
+
+    root.sections.push_back(local_options);
+
+    CommandSection global_options;
+    global_options.title = "Global Arguments";
+    global_options.kind = SectionKind::Options;
+
+    SectionEntry config_entry;
+    config_entry.kind = SectionEntryKind::Option;
+    config_entry.label = "--config FILE";
+    config_entry.description = "Config file";
+    config_entry.global = true;
+    config_entry.lines = {"--config FILE  Config file"};
+    global_options.entries.push_back(config_entry);
+
+    root.sections.push_back(global_options);
+
     Command child;
     child.name = "container";
     child.description = "Manage containers";
@@ -167,6 +194,21 @@ TEST(JsonStorageTest, SaveLoadRoundTripPreservesNestedCommands) {
         "docker run busybox"
     );
 
+    ASSERT_EQ(loaded.value.root.sections.size(), 2U);
+    EXPECT_EQ(loaded.value.root.sections[0].title, "Options");
+    EXPECT_EQ(loaded.value.root.sections[0].kind, SectionKind::Options);
+    ASSERT_EQ(loaded.value.root.sections[0].entries.size(), 1U);
+    EXPECT_EQ(
+        loaded.value.root.sections[0].entries.front().kind,
+        SectionEntryKind::Option
+    );
+    EXPECT_EQ(
+        loaded.value.root.sections[0].entries.front().label,
+        "-H, --host list"
+    );
+    EXPECT_EQ(loaded.value.root.sections[1].title, "Global Arguments");
+    EXPECT_TRUE(loaded.value.root.sections[1].entries.front().global);
+
     ASSERT_EQ(loaded.value.root.subcommands.size(), 1U);
     const auto* container =
         find_command(loaded.value.root.subcommands, "container");
@@ -193,6 +235,7 @@ TEST(JsonStorageTest, LoadsDocumentWithMissingOptionalFields) {
     EXPECT_FALSE(loaded.value.root.usage.has_value());
     EXPECT_TRUE(loaded.value.root.options.empty());
     EXPECT_TRUE(loaded.value.root.subcommands.empty());
+    EXPECT_TRUE(loaded.value.root.sections.empty());
     EXPECT_EQ(
         loaded.value.root.exploration_status,
         ExplorationStatus::NotExplored
@@ -265,6 +308,24 @@ TEST(JsonStorageTest, RejectsMissingRequiredFields) {
     fs::remove(path);
 }
 
+TEST(JsonStorageTest, RejectsMalformedSections) {
+    const std::string path = temp_path(".json");
+    write_file(
+        path,
+        R"({"schema_version":1,"executable":"x","root":{"name":"x",)"
+        R"("sections":[{"title":"Options","kind":"Options","entries":{}}]}})"
+    );
+
+    JsonStorage storage;
+    const auto loaded = storage.load(path);
+
+    EXPECT_FALSE(loaded.ok());
+    EXPECT_EQ(loaded.error.code, ErrorCode::SchemaError);
+    EXPECT_NE(loaded.error.message.find("entries"), std::string::npos);
+
+    fs::remove(path);
+}
+
 TEST(JsonStorageTest, ValidateAcceptsSavedDocument) {
     const std::string path = temp_path(".json");
 
@@ -321,6 +382,11 @@ TEST(JsonStorageTest, UpdateMergesWithoutDiscardingExistingChildren) {
     alpha.exploration_status = ExplorationStatus::Explored;
     base.root.subcommands.push_back(alpha);
 
+    CommandSection base_section;
+    base_section.title = "Base";
+    base_section.kind = SectionKind::Other;
+    base.root.sections.push_back(base_section);
+
     ASSERT_FALSE(storage.save(base, path));
 
     CLI incoming;
@@ -333,6 +399,11 @@ TEST(JsonStorageTest, UpdateMergesWithoutDiscardingExistingChildren) {
     beta.exploration_status = ExplorationStatus::Explored;
     incoming.root.subcommands.push_back(beta);
 
+    CommandSection incoming_section;
+    incoming_section.title = "Incoming";
+    incoming_section.kind = SectionKind::Commands;
+    incoming.root.sections.push_back(incoming_section);
+
     ASSERT_FALSE(storage.update(incoming, path));
 
     const auto loaded = storage.load(path);
@@ -340,6 +411,9 @@ TEST(JsonStorageTest, UpdateMergesWithoutDiscardingExistingChildren) {
 
     EXPECT_NE(find_command(loaded.value.root.subcommands, "alpha"), nullptr);
     EXPECT_NE(find_command(loaded.value.root.subcommands, "beta"), nullptr);
+
+    ASSERT_EQ(loaded.value.root.sections.size(), 1U);
+    EXPECT_EQ(loaded.value.root.sections.front().title, "Incoming");
 
     fs::remove(path);
 }

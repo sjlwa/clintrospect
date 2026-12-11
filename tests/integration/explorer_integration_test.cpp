@@ -54,11 +54,20 @@ TEST(ExplorerIntegrationTest, ExploresRealExecutableRecursively) {
 
     ASSERT_TRUE(cli.root.explored);
     ASSERT_EQ(cli.root.subcommands.size(), 2U);
+    ASSERT_EQ(cli.root.sections.size(), 4U);
+    EXPECT_EQ(cli.root.sections[0].title, "Usage");
+    EXPECT_EQ(cli.root.sections[1].title, "");
+    EXPECT_EQ(cli.root.sections[2].title, "Commands");
+    EXPECT_EQ(cli.root.sections[3].title, "Options");
 
     const auto* alpha = find_command(cli.root.subcommands, "alpha");
     ASSERT_NE(alpha, nullptr);
     EXPECT_TRUE(alpha->explored);
     ASSERT_EQ(alpha->subcommands.size(), 1U);
+    ASSERT_EQ(alpha->sections.size(), 3U);
+    EXPECT_EQ(alpha->sections[0].title, "Usage");
+    EXPECT_EQ(alpha->sections[1].title, "Commands");
+    EXPECT_EQ(alpha->sections[2].title, "Options");
 
     const auto* nested = find_command(alpha->subcommands, "nested");
     ASSERT_NE(nested, nullptr);

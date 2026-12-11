@@ -68,6 +68,111 @@ Error validate_metadata(const json& object, const std::string& where) {
     return {};
 }
 
+Error validate_sections(const json& command, const std::string& where) {
+    if (!command.contains("sections") || command["sections"].is_null())
+        return {};
+
+    if (!command["sections"].is_array())
+        return make_error(
+            ErrorCode::SchemaError,
+            where + ": field 'sections' must be an array"
+        );
+
+    std::size_t section_index = 0;
+
+    for (const auto& section : command["sections"]) {
+        const std::string section_where =
+            where + ".sections[" + std::to_string(section_index) + "]";
+
+        if (!section.is_object())
+            return make_error(
+                ErrorCode::SchemaError,
+                section_where + ": section must be an object"
+            );
+
+        if (auto error = validate_string(section, "title", section_where);
+            error) {
+            return error;
+        }
+
+        if (auto error = validate_string(section, "kind", section_where);
+            error) {
+            return error;
+        }
+
+        if (section.contains("entries") && !section["entries"].is_null()) {
+            if (!section["entries"].is_array())
+                return make_error(
+                    ErrorCode::SchemaError,
+                    section_where + ": field 'entries' must be an array"
+                );
+
+            std::size_t entry_index = 0;
+
+            for (const auto& entry : section["entries"]) {
+                const std::string entry_where =
+                    section_where + ".entries[" +
+                    std::to_string(entry_index) + "]";
+
+                if (!entry.is_object())
+                    return make_error(
+                        ErrorCode::SchemaError,
+                        entry_where + ": entry must be an object"
+                    );
+
+                if (auto error =
+                        validate_string(entry, "kind", entry_where);
+                    error) {
+                    return error;
+                }
+
+                if (auto error =
+                        validate_string(entry, "label", entry_where);
+                    error) {
+                    return error;
+                }
+
+                if (auto error =
+                        validate_string(entry, "description", entry_where);
+                    error) {
+                    return error;
+                }
+
+                if (entry.contains("global") && !entry["global"].is_null() &&
+                    !entry["global"].is_boolean()) {
+                    return make_error(
+                        ErrorCode::SchemaError,
+                        entry_where + ": field 'global' must be a boolean"
+                    );
+                }
+
+                if (entry.contains("lines") && !entry["lines"].is_null()) {
+                    if (!entry["lines"].is_array())
+                        return make_error(
+                            ErrorCode::SchemaError,
+                            entry_where + ": field 'lines' must be an array"
+                        );
+
+                    for (const auto& line : entry["lines"]) {
+                        if (!line.is_string())
+                            return make_error(
+                                ErrorCode::SchemaError,
+                                entry_where +
+                                    ": field 'lines' must contain strings"
+                            );
+                    }
+                }
+
+                ++entry_index;
+            }
+        }
+
+        ++section_index;
+    }
+
+    return {};
+}
+
 Error validate_command(const json& command, const std::string& where) {
     if (!command.is_object())
         return make_error(
@@ -91,6 +196,9 @@ Error validate_command(const json& command, const std::string& where) {
         if (auto error = validate_optional_array(command, key, where); error)
             return error;
     }
+
+    if (auto error = validate_sections(command, where); error)
+        return error;
 
     if (auto error = validate_optional_object(command, "discovery", where);
         error) {

@@ -1,0 +1,16 @@
+Group
+    az
+
+Subgroups:
+    account             : Manage Azure subscription information.
+    ad                  : Manage Microsoft Entra ID entities needed for Azure
+                          role-based access control through Microsoft Graph API.
+    aks                 : Azure Kubernetes Service.
+    config [Experimental] : Manage Azure CLI configuration.
+    group               : Manage resource groups and template deployments.
+    vm                  : Manage Linux or Windows virtual machines.
+
+Commands:
+    configure           : Manage Azure CLI configuration. This command is interactive.
+    find                : Find commands and examples.
+    login               : Log in to Azure.

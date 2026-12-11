@@ -20,6 +20,7 @@ TEST(CoreModelTest, CommandDefaultsAreUnclassified) {
     EXPECT_EQ(command.discovery.provenance, Provenance::Unknown);
     EXPECT_TRUE(command.options.empty());
     EXPECT_TRUE(command.subcommands.empty());
+    EXPECT_TRUE(command.sections.empty());
 }
 
 TEST(CoreModelTest, RecursiveCommandsAreOwnedByValue) {

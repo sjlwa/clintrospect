@@ -1,0 +1,18 @@
+Command
+    az group list : List resource groups.
+
+Arguments
+    --tag              : A single tag in 'key[=value]' format. Use '' to clear
+                         existing tags.
+
+Global Arguments
+    --debug            : Increase logging verbosity to show all debug logs.
+    --help -h          : Show this help message and exit.
+    --output -o        : Output format. Allowed values: json, jsonc, none,
+                         table, tsv, yaml, yamlc. Default: json.
+    --query            : JMESPath query string.
+    --subscription     : Name or ID of subscription.
+
+Examples
+    List all resource groups located in the West US region.
+        az group list --query "[?location=='westus']"

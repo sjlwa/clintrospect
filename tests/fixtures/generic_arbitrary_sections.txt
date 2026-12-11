@@ -1,0 +1,13 @@
+Usage: widget [OPTIONS]
+
+Widgets:
+    alpha   Alpha widget
+    beta    Beta widget
+
+Things
+    THING       A thing
+    OTHER       Another thing
+
+Flags:
+    -v, --verbose   Verbose output
+    --dry-run       Do not apply changes

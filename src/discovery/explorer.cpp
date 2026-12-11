@@ -232,6 +232,7 @@ void Explorer::explore_command(
     command.arguments = std::move(parsed.command.arguments);
     command.examples = std::move(parsed.command.examples);
     command.subcommands = std::move(parsed.command.subcommands);
+    command.sections = std::move(parsed.command.sections);
 
     command.has_help = true;
     command.explored = true;

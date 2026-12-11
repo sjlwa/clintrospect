@@ -59,6 +59,18 @@ const Command* find_command(
     return nullptr;
 }
 
+const CommandSection* find_section(
+    const std::vector<CommandSection>& sections,
+    const std::string& title
+) {
+    for (const auto& section : sections) {
+        if (section.title == title)
+            return &section;
+    }
+
+    return nullptr;
+}
+
 const Argument* find_argument(
     const std::vector<Argument>& arguments,
     const std::string& name
@@ -267,5 +279,247 @@ TEST(GenericParserTest, RejectsNonHelpOutput) {
     EXPECT_EQ(
         result.command.discovery.status,
         DiscoveryStatus::Unavailable
+    );
+}
+
+TEST(GenericParserTest, ParsesModernAzureRootWithoutBogusNodes) {
+    const auto result = GenericParser{}.parse(
+        "az",
+        read_fixture("azure_modern_root.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    EXPECT_EQ(result.command.subcommands.size(), 9U);
+
+    EXPECT_NE(find_command(result.command.subcommands, "account"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "ad"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "aks"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "config"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "group"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "vm"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "configure"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "login"), nullptr);
+
+    EXPECT_EQ(find_command(result.command.subcommands, "az"), nullptr);
+    EXPECT_EQ(find_command(result.command.subcommands, "Subgroups"), nullptr);
+    EXPECT_EQ(find_command(result.command.subcommands, "Group"), nullptr);
+
+    const auto* ad = find_command(result.command.subcommands, "ad");
+    ASSERT_NE(ad, nullptr);
+    EXPECT_NE(ad->description.find("role-based access control"), std::string::npos);
+
+    const auto* config = find_command(result.command.subcommands, "config");
+    ASSERT_NE(config, nullptr);
+    EXPECT_EQ(
+        config->description,
+        "Manage Azure CLI configuration."
+    );
+}
+
+TEST(GenericParserTest, ParsesModernAzureGroupDescription) {
+    const auto result = GenericParser{}.parse(
+        "group",
+        read_fixture("azure_modern_group.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    EXPECT_EQ(
+        result.command.description,
+        "Manage resource groups and template deployments."
+    );
+    EXPECT_EQ(result.command.subcommands.size(), 5U);
+    EXPECT_NE(find_command(result.command.subcommands, "lock"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "create"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "list"), nullptr);
+    EXPECT_EQ(find_command(result.command.subcommands, "az"), nullptr);
+    EXPECT_EQ(find_command(result.command.subcommands, "Subgroups"), nullptr);
+}
+
+TEST(GenericParserTest, ParsesModernAzureLeafArgumentsAsOptions) {
+    const auto result = GenericParser{}.parse(
+        "list",
+        read_fixture("azure_modern_leaf.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    EXPECT_EQ(result.command.description, "List resource groups.");
+    EXPECT_TRUE(result.command.subcommands.empty());
+
+    EXPECT_EQ(result.command.arguments.size(), 0U);
+    EXPECT_EQ(result.command.options.size(), 1U);
+    EXPECT_EQ(result.command.global_options.size(), 5U);
+
+    EXPECT_NE(find_option(result.command.options, "--tag"), nullptr);
+
+    const auto* help = find_option(result.command.global_options, "--help");
+    ASSERT_NE(help, nullptr);
+    ASSERT_TRUE(help->short_name.has_value());
+    EXPECT_EQ(*help->short_name, "-h");
+
+    EXPECT_NE(find_option(result.command.global_options, "--output"), nullptr);
+    EXPECT_NE(find_option(result.command.global_options, "--debug"), nullptr);
+    EXPECT_FALSE(result.command.examples.empty());
+}
+
+TEST(GenericParserTest, ClassifiesArbitrarySectionNamesByContent) {
+    const auto result = GenericParser{}.parse(
+        "widget",
+        read_fixture("generic_arbitrary_sections.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    ASSERT_TRUE(result.command.usage.has_value());
+
+    EXPECT_EQ(result.command.subcommands.size(), 2U);
+    EXPECT_NE(find_command(result.command.subcommands, "alpha"), nullptr);
+    EXPECT_NE(find_command(result.command.subcommands, "beta"), nullptr);
+
+    EXPECT_EQ(result.command.arguments.size(), 2U);
+    EXPECT_NE(find_argument(result.command.arguments, "THING"), nullptr);
+    EXPECT_NE(find_argument(result.command.arguments, "OTHER"), nullptr);
+
+    EXPECT_EQ(result.command.options.size(), 2U);
+    EXPECT_NE(find_option(result.command.options, "--verbose"), nullptr);
+    EXPECT_NE(find_option(result.command.options, "--dry-run"), nullptr);
+}
+
+TEST(GenericParserTest, PreservesArbitrarySectionTitlesAndOrder) {
+    const auto result = GenericParser{}.parse(
+        "widget",
+        read_fixture("generic_arbitrary_sections.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    ASSERT_EQ(result.command.sections.size(), 4U);
+
+    EXPECT_EQ(result.command.sections[0].title, "Usage");
+    EXPECT_EQ(result.command.sections[0].kind, SectionKind::Usage);
+
+    EXPECT_EQ(result.command.sections[1].title, "Widgets");
+    EXPECT_EQ(result.command.sections[1].kind, SectionKind::Commands);
+    ASSERT_EQ(result.command.sections[1].entries.size(), 2U);
+    EXPECT_EQ(
+        result.command.sections[1].entries[0].kind,
+        SectionEntryKind::Command
+    );
+    EXPECT_EQ(result.command.sections[1].entries[0].label, "alpha");
+
+    EXPECT_EQ(result.command.sections[2].title, "Things");
+    EXPECT_EQ(result.command.sections[2].kind, SectionKind::Arguments);
+    ASSERT_EQ(result.command.sections[2].entries.size(), 2U);
+    EXPECT_EQ(result.command.sections[2].entries[0].label, "THING");
+
+    EXPECT_EQ(result.command.sections[3].title, "Flags");
+    EXPECT_EQ(result.command.sections[3].kind, SectionKind::Options);
+    ASSERT_EQ(result.command.sections[3].entries.size(), 2U);
+    EXPECT_EQ(
+        result.command.sections[3].entries[0].kind,
+        SectionEntryKind::Option
+    );
+    EXPECT_EQ(
+        result.command.sections[3].entries[0].label,
+        "-v, --verbose"
+    );
+}
+
+TEST(GenericParserTest, PreservesModernAzureRootSections) {
+    const auto result = GenericParser{}.parse(
+        "az",
+        read_fixture("azure_modern_root.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    ASSERT_EQ(result.command.sections.size(), 3U);
+
+    EXPECT_EQ(result.command.sections[0].title, "Group");
+    EXPECT_EQ(result.command.sections[0].kind, SectionKind::Context);
+
+    const auto* subgroups = find_section(result.command.sections, "Subgroups");
+    ASSERT_NE(subgroups, nullptr);
+    EXPECT_EQ(subgroups->kind, SectionKind::Commands);
+    ASSERT_EQ(subgroups->entries.size(), 6U);
+    EXPECT_EQ(subgroups->entries.front().label, "account");
+
+    const auto* commands = find_section(result.command.sections, "Commands");
+    ASSERT_NE(commands, nullptr);
+    EXPECT_EQ(commands->kind, SectionKind::Commands);
+    ASSERT_EQ(commands->entries.size(), 3U);
+    EXPECT_EQ(commands->entries.front().label, "configure");
+
+    EXPECT_EQ(result.command.subcommands.size(), 9U);
+}
+
+TEST(GenericParserTest, PreservesModernAzureLeafSections) {
+    const auto result = GenericParser{}.parse(
+        "list",
+        read_fixture("azure_modern_leaf.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    ASSERT_EQ(result.command.sections.size(), 4U);
+
+    EXPECT_EQ(result.command.sections[0].title, "Command");
+    EXPECT_EQ(result.command.sections[0].kind, SectionKind::Context);
+
+    const auto* arguments = find_section(result.command.sections, "Arguments");
+    ASSERT_NE(arguments, nullptr);
+    EXPECT_EQ(arguments->kind, SectionKind::Options);
+    ASSERT_EQ(arguments->entries.size(), 1U);
+    EXPECT_EQ(arguments->entries.front().label, "--tag");
+    EXPECT_FALSE(arguments->entries.front().global);
+
+    const auto* globals =
+        find_section(result.command.sections, "Global Arguments");
+    ASSERT_NE(globals, nullptr);
+    EXPECT_EQ(globals->kind, SectionKind::Options);
+    ASSERT_EQ(globals->entries.size(), 5U);
+    EXPECT_TRUE(globals->entries.front().global);
+
+    const auto* examples = find_section(result.command.sections, "Examples");
+    ASSERT_NE(examples, nullptr);
+    EXPECT_EQ(examples->kind, SectionKind::Examples);
+    ASSERT_EQ(examples->entries.size(), 2U);
+    EXPECT_EQ(
+        examples->entries.back().label,
+        "az group list --query \"[?location=='westus']\""
+    );
+}
+
+TEST(GenericParserTest, PreservesUnmodeledSectionsAsRawEntries) {
+    const auto result = GenericParser{}.parse(
+        "gadget",
+        read_fixture("generic_unknown_sections.txt")
+    );
+
+    ASSERT_TRUE(result.recognized_help);
+    ASSERT_EQ(result.command.sections.size(), 4U);
+
+    EXPECT_EQ(result.command.sections[0].title, "Usage");
+    EXPECT_EQ(result.command.sections[1].title, "Widgets");
+    EXPECT_EQ(result.command.sections[1].kind, SectionKind::Commands);
+
+    const auto* environment = find_section(
+        result.command.sections,
+        "Environment Variables"
+    );
+    ASSERT_NE(environment, nullptr);
+    EXPECT_EQ(environment->kind, SectionKind::EnvironmentVariables);
+    ASSERT_EQ(environment->entries.size(), 2U);
+    EXPECT_EQ(
+        environment->entries.front().kind,
+        SectionEntryKind::EnvironmentVariable
+    );
+    EXPECT_EQ(environment->entries.front().label, "GADGET_HOME");
+
+    const auto* see_also =
+        find_section(result.command.sections, "See Also");
+    ASSERT_NE(see_also, nullptr);
+    EXPECT_EQ(see_also->kind, SectionKind::Other);
+    ASSERT_EQ(see_also->entries.size(), 2U);
+    EXPECT_EQ(see_also->entries.front().kind, SectionEntryKind::Text);
+    ASSERT_EQ(see_also->entries.front().lines.size(), 1U);
+    EXPECT_EQ(
+        see_also->entries.front().lines.front(),
+        "This tool is experimental."
     );
 }

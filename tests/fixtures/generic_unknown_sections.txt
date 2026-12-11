@@ -1,0 +1,13 @@
+Usage: gadget [OPTIONS]
+
+Widgets:
+    one   First widget
+    two   Second widget
+
+Environment Variables:
+    GADGET_HOME : Installation directory
+    GADGET_MODE : Operating mode
+
+See Also
+    This tool is experimental.
+    It may change without notice.

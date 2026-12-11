@@ -2,14 +2,70 @@
 
 #include "wraio/parser/text_utils.hpp"
 
-#include <array>
+#include <cctype>
+#include <utility>
 
 namespace wraio::parser {
 namespace {
 
-bool matches(std::string_view candidate, std::initializer_list<std::string_view> names) {
+bool starts_with_uppercase(std::string_view title) {
+    for (char c : title) {
+        const auto uc = static_cast<unsigned char>(c);
+
+        if (std::isalpha(uc))
+            return std::isupper(uc) != 0;
+
+        if (!std::isdigit(uc))
+            return false;
+    }
+
+    return false;
+}
+
+bool has_sentence_punctuation(std::string_view title) {
+    if (title.empty())
+        return false;
+
+    const char last = title.back();
+
+    return last == '.' || last == ',' || last == ';' || last == '!' ||
+           last == '?';
+}
+
+bool has_prose_punctuation(std::string_view title) {
+    return title.find('(') != std::string_view::npos ||
+           title.find(')') != std::string_view::npos ||
+           title.find(',') != std::string_view::npos;
+}
+
+bool is_known_heading_word(std::string_view title) {
+    const std::string lowered = to_lower(title);
+
+    static constexpr std::string_view names[] = {
+        "usage",
+        "synopsis",
+        "description",
+        "options",
+        "option",
+        "flags",
+        "arguments",
+        "argument",
+        "parameters",
+        "positional arguments",
+        "commands",
+        "command",
+        "subcommands",
+        "subgroups",
+        "groups",
+        "group",
+        "examples",
+        "example",
+        "environment",
+        "environment variables",
+    };
+
     for (const auto name : names) {
-        if (candidate == name)
+        if (lowered == name)
             return true;
     }
 
@@ -18,123 +74,57 @@ bool matches(std::string_view candidate, std::initializer_list<std::string_view>
 
 } // namespace
 
-SectionHeading SectionDetector::detect(const std::string& line) const {
+SectionHeading SectionDetector::detect(
+    const std::string& line,
+    std::size_t baseline,
+    const std::string* next_nonempty
+) const {
+    if (leading_indent(line) != baseline)
+        return {};
+
     const std::string trimmed = trim(line);
 
     if (trimmed.empty())
         return {};
 
-    std::string candidate;
+    const char first = trimmed.front();
+
+    if (first == '-' || first == '$' || first == '#' || first == '*' ||
+        first == '<' || first == '[' || first == ']')
+        return {};
+
+    std::string title = trimmed;
     std::string inline_content;
 
-    if (const auto colon = trimmed.find(':'); colon != std::string::npos) {
-        candidate = trim(std::string_view(trimmed).substr(0, colon));
+    const auto colon = trimmed.find(':');
+
+    if (colon != std::string::npos) {
+        title = trim(std::string_view(trimmed).substr(0, colon));
         inline_content = trim(std::string_view(trimmed).substr(colon + 1));
-    } else {
-        candidate = trimmed;
     }
 
-    const std::string lowered = to_lower(candidate);
+    if (title.empty())
+        return {};
+
+    if (split_whitespace(title).size() > 4)
+        return {};
+
+    if (has_sentence_punctuation(title) || has_prose_punctuation(title))
+        return {};
+
+    if (colon == std::string::npos) {
+        if (!starts_with_uppercase(title) && !is_known_heading_word(title))
+            return {};
+
+        if (next_nonempty == nullptr ||
+            leading_indent(*next_nonempty) <= leading_indent(line))
+            return {};
+    }
 
     SectionHeading heading;
+    heading.is_heading = true;
+    heading.title = std::move(title);
     heading.inline_content = std::move(inline_content);
-
-    if (matches(lowered, {"usage", "synopsis", "usage: synopsis"})) {
-        heading.section = HelpSection::Usage;
-    } else if (matches(lowered, {"description", "about this command"})) {
-        heading.section = HelpSection::Description;
-    } else if (
-        matches(
-            lowered,
-            {
-                "commands",
-                "available commands",
-                "subcommands",
-                "command",
-                "commands and subcommands",
-                "management commands",
-                "management command",
-                "core commands",
-                "common commands",
-                "main commands",
-                "primary commands",
-                "groups",
-                "group",
-                "command groups",
-            }
-        )
-    ) {
-        heading.section = HelpSection::Commands;
-    } else if (
-        matches(
-            lowered,
-            {
-                "options",
-                "flags",
-                "global options",
-                "global flags",
-                "optional arguments",
-                "optional flags",
-                "additional options",
-                "common options",
-                "command options",
-                "command flags",
-            }
-        )
-    ) {
-        heading.section = HelpSection::Options;
-        heading.global =
-            lowered.find("global") != std::string::npos;
-    } else if (
-        matches(
-            lowered,
-            {
-                "arguments",
-                "argument",
-                "positional arguments",
-                "positional argument",
-                "positional",
-                "args",
-                "parameters",
-            }
-        )
-    ) {
-        heading.section = HelpSection::Arguments;
-    } else if (matches(lowered, {"examples", "example"})) {
-        heading.section = HelpSection::Examples;
-    } else if (
-        matches(
-            lowered,
-            {
-                "environment variables",
-                "environment variable",
-                "environment",
-                "env variables",
-                "env",
-            }
-        )
-    ) {
-        heading.section = HelpSection::EnvironmentVariables;
-    } else if (
-        matches(
-            lowered,
-            {
-                "learn more",
-                "see also",
-                "related commands",
-                "notes",
-                "note",
-                "authors",
-                "reporting bugs",
-                "copyright",
-                "license",
-                "aliases",
-                "files",
-            }
-        )
-    ) {
-        heading.section = HelpSection::Other;
-    }
 
     return heading;
 }
